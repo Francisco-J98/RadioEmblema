@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Batería de verificación funcional de RadioEmblema (fases 1 a 4) como ejecutable de consola.
+    Compila las fuentes de src/ SIN el símbolo GODOT: valida toda la lógica independiente del motor.
+    Uso: dotnet run -c Release (desde tests/Verificacion)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <LangVersion>14.0</LangVersion>
+    <NoWarn>CS1591</NoWarn>
+    <RootNamespace>RadioEmblema.Verificacion</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/**/*.cs" LinkBase="src" />
+  </ItemGroup>
+</Project>

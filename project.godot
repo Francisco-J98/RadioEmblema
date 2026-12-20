@@ -1,0 +1,58 @@
+; Archivo de configuración del motor Godot 4.8.
+; No editar a mano salvo que se sepa lo que se hace: el editor lo reescribe.
+
+config_version=5
+
+[application]
+
+config/name="RadioEmblema"
+config/description="Radio AM/FM de España por Internet y por receptor USB (SDR / sintonizador FM)."
+config/version="1.0.7"
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+run/main_scene="res://src/UI/Main.tscn"
+config/icon="res://assets/icons/icon.svg"
+config/windows_native_icon="res://assets/icons/icon.ico"
+boot_splash/bg_color=Color(0.0666667, 0.0784314, 0.0941176, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/icons/arranque.png"
+boot_splash/stretch_mode=0
+boot_splash/use_filter=true
+config/quit_on_go_back=false
+run/low_processor_mode=true
+
+[audio]
+
+driver/enable_input=false
+driver/mix_rate=48000
+general/text_to_speech=false
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1600
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+window/size/window_width_override=450
+window/size/window_height_override=1000
+window/size/resizable=true
+
+[dotnet]
+
+project/assembly_name="RadioEmblema"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/radioemblema/plugin.cfg")
+
+[internationalization]
+
+locale/fallback="es_ES"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+rendering_device/fallback_to_opengl3=true

@@ -1,25 +1,24 @@
-# Godot 4.2+ specific ignores
-~*.dll
-
-# Godot 4+ specific ignores
+# Godot / .NET
 .godot/
-.nomedia
-
-# Godot-specific ignores
-.import/
-export.cfg
-export_credentials.cfg
-*.tmp
-
-# Imported translations (automatically generated from CSV files)
-*.translation
-
-# Mono-specific ignores
 .mono/
-data_*/
-mono_crash.*.json
+/bin/
+/obj/
+/build/
+tests/**/bin/
+tests/**/obj/
+TestResults/
 
-# Export outputs
-*.exe
-# Uncomment if your project does not version PCK files as runtime dependencies.
-# *.pck
+# Gradle del plugin Android (los AAR compilados se copian a addons/radioemblema/bin/, que sí se versiona)
+android/build/
+android/.build_version
+android/radioemblema-plugin/.gradle/
+android/radioemblema-plugin/.kotlin/
+android/radioemblema-plugin/**/build/
+android/radioemblema-plugin/local.properties
+
+# Paquetes y secretos
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg

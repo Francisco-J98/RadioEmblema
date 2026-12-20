@@ -1,0 +1,1616 @@
+{
+  "esquema": 1,
+  "version": "2026.12.19",
+  "descripcion": "Catálogo base embebido de emisoras de España (RadioEmblema). Frecuencias en kHz. Las URL de flujo se refrescan con la sincronización de Radio-Browser.",
+  "emisoras": [
+    {
+      "id": "rne-radio-nacional",
+      "nombre": "RNE Radio Nacional",
+      "cadena": "RTVE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtve.es/radio/radio-nacional/",
+      "streams": [
+        {
+          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r1_main.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 88200,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "AM",
+          "khz": 585,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "AM",
+          "khz": 738,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "rne-radio-clasica",
+      "nombre": "RNE Radio Clásica",
+      "cadena": "RTVE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "clasica",
+        "cultural",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtve.es/radio/radioclasica/",
+      "streams": [
+        {
+          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r2_main.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 96500,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "rne-radio-3",
+      "nombre": "RNE Radio 3",
+      "cadena": "RTVE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "alternativa",
+        "cultural",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtve.es/radio/radio3/",
+      "streams": [
+        {
+          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r3_main.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 93200,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "rne-radio-5",
+      "nombre": "RNE Radio 5",
+      "cadena": "RTVE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtve.es/radio/radio5/",
+      "streams": [
+        {
+          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r5_madrid_main.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 90300,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "rne-radio-exterior",
+      "nombre": "RNE Radio Exterior de España",
+      "cadena": "RTVE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtve.es/radio/radioexterior/",
+      "streams": [
+        {
+          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_re_main.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "cadena-ser",
+      "nombre": "Cadena SER",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "deportes"
+      ],
+      "web": "https://cadenaser.com/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 105400,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "AM",
+          "khz": 810,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 96900,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "los40",
+      "nombre": "LOS40",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "exitos"
+      ],
+      "web": "https://los40.com/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 93900,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "los40-classic",
+      "nombre": "LOS40 Classic",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "clasicos"
+      ],
+      "web": "https://los40.com/los40classic/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "los40-urban",
+      "nombre": "LOS40 Urban",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "urbana",
+        "exitos"
+      ],
+      "web": "https://los40.com/los40urban/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_URBAN.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "cadena-dial",
+      "nombre": "Cadena Dial",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "musica-espanol"
+      ],
+      "web": "https://www.cadenadial.com/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 91700,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "radiole",
+      "nombre": "Radiolé",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "flamenco",
+        "musica-espanol"
+      ],
+      "web": "https://www.radiole.com/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOLE.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "cope",
+      "nombre": "COPE",
+      "cadena": "Grupo COPE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "deportes"
+      ],
+      "web": "https://www.cope.es/",
+      "streams": [
+        {
+          "url": "https://net1-cope-rrcast.flumotion.com/cope/net1.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 100700,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "cadena-100",
+      "nombre": "Cadena 100",
+      "cadena": "Grupo COPE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "melodica"
+      ],
+      "web": "https://www.cadena100.es/",
+      "streams": [
+        {
+          "url": "https://cadena100-cope-rrcast.flumotion.com/cope/cadena100.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 99500,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "rock-fm",
+      "nombre": "Rock FM",
+      "cadena": "Grupo COPE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "rock",
+        "clasicos"
+      ],
+      "web": "https://www.rockfm.fm/",
+      "streams": [
+        {
+          "url": "https://rockfm-cope-rrcast.flumotion.com/cope/rockfm.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 101700,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "megastar-fm",
+      "nombre": "MegaStar FM",
+      "cadena": "Grupo COPE",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "dance"
+      ],
+      "web": "https://www.megastar.fm/",
+      "streams": [
+        {
+          "url": "https://megastar-cope-rrcast.flumotion.com/cope/megastar.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "onda-cero",
+      "nombre": "Onda Cero",
+      "cadena": "Atresmedia Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "deportes"
+      ],
+      "web": "https://www.ondacero.es/",
+      "streams": [
+        {
+          "url": "https://atres-live.ondacero.es/live/ondacero/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 98000,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "europa-fm",
+      "nombre": "Europa FM",
+      "cadena": "Atresmedia Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "exitos"
+      ],
+      "web": "https://www.europafm.com/",
+      "streams": [
+        {
+          "url": "https://atres-live.europafm.com/live/europafm/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 91000,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "melodia-fm",
+      "nombre": "Melodía FM",
+      "cadena": "Atresmedia Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "melodica",
+        "clasicos"
+      ],
+      "web": "https://www.melodia-fm.com/",
+      "streams": [
+        {
+          "url": "https://atres-live.melodia-fm.com/live/melodiafm/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 98400,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "esradio",
+      "nombre": "esRadio",
+      "cadena": "Libertad Digital",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": "https://esradio.libertaddigital.com/",
+      "streams": [
+        {
+          "url": "https://libertaddigital-radio-live1.flumotion.com/libertaddigital/ld-live1-low.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 99100,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "kiss-fm",
+      "nombre": "KISS FM",
+      "cadena": "Kiss Media",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "clasicos",
+        "melodica"
+      ],
+      "web": "https://www.kissfm.es/",
+      "streams": [
+        {
+          "url": "https://kissfm.kissfmradio.cires21.com/kissfm.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 102700,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "hit-fm",
+      "nombre": "Hit FM",
+      "cadena": "Kiss Media",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "exitos"
+      ],
+      "web": "https://www.hitfm.es/",
+      "streams": [
+        {
+          "url": "https://hitfm.kissfmradio.cires21.com/hitfm.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-marca",
+      "nombre": "Radio MARCA",
+      "cadena": "Unidad Editorial",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "deportes"
+      ],
+      "web": "https://www.marca.com/radio.html",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 103200,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "m80-radio",
+      "nombre": "M80 Radio",
+      "cadena": "PRISA Radio",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "clasicos"
+      ],
+      "web": "https://www.m80radio.com/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/M80RADIO.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 89000,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "radio-maria-espana",
+      "nombre": "Radio María España",
+      "cadena": "Asociación Radio María",
+      "ambito": "nacional",
+      "comunidades": [],
+      "provincias": [],
+      "generos": [
+        "religiosa"
+      ],
+      "web": "https://www.radiomaria.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "canal-sur-radio",
+      "nombre": "Canal Sur Radio",
+      "cadena": "RTVA",
+      "ambito": "autonomico",
+      "comunidades": [
+        "AN"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.canalsur.es/radio/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "canal-fiesta-radio",
+      "nombre": "Canal Fiesta Radio",
+      "cadena": "RTVA",
+      "ambito": "autonomico",
+      "comunidades": [
+        "AN"
+      ],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "musica-espanol",
+        "servicio-publico"
+      ],
+      "web": "https://www.canalsur.es/radio/canal-fiesta-radio/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "aragon-radio",
+      "nombre": "Aragón Radio",
+      "cadena": "CARTV",
+      "ambito": "autonomico",
+      "comunidades": [
+        "AR"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.cartv.es/aragonradio",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "rpa-radio",
+      "nombre": "RPA Radio del Principado de Asturias",
+      "cadena": "RTPA",
+      "ambito": "autonomico",
+      "comunidades": [
+        "AS"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtpa.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "ib3-radio",
+      "nombre": "IB3 Ràdio",
+      "cadena": "EPRTVIB",
+      "ambito": "autonomico",
+      "comunidades": [
+        "IB"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://ib3.org/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "canarias-radio",
+      "nombre": "Canarias Radio",
+      "cadena": "RTVC",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CN"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://rtvc.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-castilla-la-mancha",
+      "nombre": "Radio Castilla-La Mancha",
+      "cadena": "CMM",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CM"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.cmmedia.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "catalunya-radio",
+      "nombre": "Catalunya Ràdio",
+      "cadena": "3Cat",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.3cat.cat/catradio/",
+      "streams": [
+        {
+          "url": "https://shoutcast.ccma.cat/ccma/catalunyaradioHD.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 102800,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "catalunya-informacio",
+      "nombre": "Catalunya Informació",
+      "cadena": "3Cat",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "informativa",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.3cat.cat/catradio/",
+      "streams": [
+        {
+          "url": "https://shoutcast.ccma.cat/ccma/catalunyainformacioHD.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 92000,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "catalunya-musica",
+      "nombre": "Catalunya Música",
+      "cadena": "3Cat",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "clasica",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.3cat.cat/catradio/",
+      "streams": [
+        {
+          "url": "https://shoutcast.ccma.cat/ccma/catalunyamusicaHD.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 101500,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "icat",
+      "nombre": "iCat",
+      "cadena": "3Cat",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "alternativa",
+        "cultural",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.3cat.cat/icat/",
+      "streams": [
+        {
+          "url": "https://shoutcast.ccma.cat/ccma/icatHD.mp3",
+          "codec": "mp3",
+          "kbps": 128
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "rne-radio-4",
+      "nombre": "RNE Ràdio 4",
+      "cadena": "RTVE",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.rtve.es/radio/radio4/",
+      "streams": [
+        {
+          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r4_main.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "rac1",
+      "nombre": "RAC1",
+      "cadena": "Grup Godó",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "deportes",
+        "lengua-cooficial"
+      ],
+      "web": "https://www.rac1.cat/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RAC_1.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 87700,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "rac105",
+      "nombre": "RAC105",
+      "cadena": "Grup Godó",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "lengua-cooficial"
+      ],
+      "web": "https://www.rac105.cat/",
+      "streams": [
+        {
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RAC105.mp3",
+          "codec": "mp3",
+          "kbps": 64
+        }
+      ],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 105000,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "flaix-fm",
+      "nombre": "Flaix FM",
+      "cadena": "Grup Flaix",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "dance",
+        "lengua-cooficial"
+      ],
+      "web": "https://www.flaixfm.cat/",
+      "streams": [],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 105700,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
+    },
+    {
+      "id": "radio-flaixbac",
+      "nombre": "Ràdio Flaixbac",
+      "cadena": "Grup Flaix",
+      "ambito": "autonomico",
+      "comunidades": [
+        "CT"
+      ],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "lengua-cooficial"
+      ],
+      "web": "https://www.flaixbac.cat/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "canal-extremadura-radio",
+      "nombre": "Canal Extremadura Radio",
+      "cadena": "CEXMA",
+      "ambito": "autonomico",
+      "comunidades": [
+        "EX"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.canalextremadura.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-galega",
+      "nombre": "Radio Galega",
+      "cadena": "CRTVG",
+      "ambito": "autonomico",
+      "comunidades": [
+        "GA"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.crtvg.es/rg",
+      "streams": [
+        {
+          "url": "https://crtvg-radiogalega-hls.flumotion.com/playlist.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-galega-musica",
+      "nombre": "Radio Galega Música",
+      "cadena": "CRTVG",
+      "ambito": "autonomico",
+      "comunidades": [
+        "GA"
+      ],
+      "provincias": [],
+      "generos": [
+        "musica-espanol",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.crtvg.es/rg",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "onda-madrid",
+      "nombre": "Onda Madrid",
+      "cadena": "Radio Televisión Madrid",
+      "ambito": "autonomico",
+      "comunidades": [
+        "MD"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.telemadrid.es/onda-madrid/",
+      "streams": [],
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 101300,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
+    },
+    {
+      "id": "onda-regional-murcia",
+      "nombre": "Onda Regional de Murcia",
+      "cadena": "RTRM",
+      "ambito": "autonomico",
+      "comunidades": [
+        "MC"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.orm.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-euskadi",
+      "nombre": "Radio Euskadi",
+      "cadena": "EITB",
+      "ambito": "autonomico",
+      "comunidades": [
+        "PV"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "informativa",
+        "servicio-publico"
+      ],
+      "web": "https://www.eitb.eus/es/radio/radio-euskadi/",
+      "streams": [
+        {
+          "url": "https://multimedia.eitb.eus/live-content/radioeuskadi-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "euskadi-irratia",
+      "nombre": "Euskadi Irratia",
+      "cadena": "EITB",
+      "ambito": "autonomico",
+      "comunidades": [
+        "PV"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.eitb.eus/eu/irratia/euskadi-irratia/",
+      "streams": [
+        {
+          "url": "https://multimedia.eitb.eus/live-content/euskadiirratia-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "gaztea",
+      "nombre": "Gaztea",
+      "cadena": "EITB",
+      "ambito": "autonomico",
+      "comunidades": [
+        "PV"
+      ],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.eitb.eus/eu/irratia/gaztea/",
+      "streams": [
+        {
+          "url": "https://multimedia.eitb.eus/live-content/gaztea-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-vitoria",
+      "nombre": "Radio Vitoria",
+      "cadena": "EITB",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "01"
+      ],
+      "generos": [
+        "generalista",
+        "servicio-publico"
+      ],
+      "web": "https://www.eitb.eus/es/radio/radio-vitoria/",
+      "streams": [
+        {
+          "url": "https://multimedia.eitb.eus/live-content/radiovitoria-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "eitb-musika",
+      "nombre": "EITB Musika",
+      "cadena": "EITB",
+      "ambito": "autonomico",
+      "comunidades": [
+        "PV"
+      ],
+      "provincias": [],
+      "generos": [
+        "exitos",
+        "servicio-publico"
+      ],
+      "web": "https://www.eitb.eus/eu/irratia/eitb-musika/",
+      "streams": [
+        {
+          "url": "https://multimedia.eitb.eus/live-content/eitbmusika-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        }
+      ],
+      "frecuencias": []
+    },
+    {
+      "id": "a-punt-radio",
+      "nombre": "À Punt Ràdio",
+      "cadena": "À Punt Mèdia",
+      "ambito": "autonomico",
+      "comunidades": [
+        "VC"
+      ],
+      "provincias": [],
+      "generos": [
+        "generalista",
+        "lengua-cooficial",
+        "servicio-publico"
+      ],
+      "web": "https://www.apuntmedia.es/",
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-sevilla-ser",
+      "nombre": "Radio Sevilla (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "41"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-zaragoza-ser",
+      "nombre": "Radio Zaragoza (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "50"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-asturias-ser",
+      "nombre": "Radio Asturias (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "33"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-mallorca-ser",
+      "nombre": "Radio Mallorca (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "07"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-las-palmas-ser",
+      "nombre": "Radio Las Palmas (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "35"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-club-tenerife-ser",
+      "nombre": "Radio Club Tenerife (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "38"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-santander-ser",
+      "nombre": "Radio Santander (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "39"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-valladolid-ser",
+      "nombre": "Radio Valladolid (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "47"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-castilla-ser",
+      "nombre": "Radio Castilla (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "09"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "ser-toledo",
+      "nombre": "SER Toledo (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "45"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-barcelona-ser",
+      "nombre": "Radio Barcelona (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "08"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-extremadura-ser",
+      "nombre": "Radio Extremadura (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "06"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-coruna-ser",
+      "nombre": "Radio Coruña (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "15"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-madrid-ser",
+      "nombre": "Radio Madrid (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "28"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-murcia-ser",
+      "nombre": "Radio Murcia (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "30"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-pamplona-ser",
+      "nombre": "Radio Pamplona (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "31"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-bilbao-ser",
+      "nombre": "Radio Bilbao (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "48"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-rioja-ser",
+      "nombre": "Radio Rioja (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "26"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-valencia-ser",
+      "nombre": "Radio Valencia (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "46"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-ceuta-ser",
+      "nombre": "Radio Ceuta (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "51"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    },
+    {
+      "id": "radio-melilla-ser",
+      "nombre": "Radio Melilla (Cadena SER)",
+      "cadena": "PRISA Radio",
+      "ambito": "provincial",
+      "comunidades": [],
+      "provincias": [
+        "52"
+      ],
+      "generos": [
+        "generalista",
+        "informativa"
+      ],
+      "web": null,
+      "streams": [],
+      "frecuencias": []
+    }
+  ]
+}

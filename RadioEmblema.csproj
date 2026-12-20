@@ -1,0 +1,27 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <!--
+    Proyecto C# de RadioEmblema para Godot 4.8 (.NET).
+    - Nullable estricto y documentación XML obligatoria (CS1591 activo; el código generado por Godot queda excluido).
+    - AllowUnsafeBlocks habilitado para interoperabilidad nativa (JNI/USB) en fases posteriores.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>RadioEmblema</RootNamespace>
+    <AssemblyName>RadioEmblema</AssemblyName>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NeutralLanguage>es-ES</NeutralLanguage>
+    <!--
+      Exclusiones de compilación: la plantilla Gradle de Godot (android/build) copia las fuentes
+      como recursos y los proyectos de pruebas (tests/) tienen su propio .csproj. Sin esta
+      exclusión MSBuild compilaría los .cs duplicados y la exportación fallaría (CS0102).
+    -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);android/**;tests/**;build/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Manifiesto del plugin RadioEmblema. Se fusiona con el de la plantilla Gradle de Godot 4.8 al exportar.
+  - Permisos de red, notificaciones, servicio en primer plano (reproducción y micrófono para el audio de los
+    sintonizadores USB) y captura de audio (los sintonizadores Si470x entregan su audio como tarjeta USB).
+  - Registro del plugin v2 de Godot (meta-data org.godotengine.plugin.v2.*).
+  - Servicio de reproducción en primer plano con MediaSession (pantalla de bloqueo y notificación).
+  - El intent-filter USB_DEVICE_ATTACHED (detección Plug & Play) no se declara aquí: en Godot 4.8 la actividad
+    GodotApp no se exporta y el lanzador es un activity-alias; lo inyecta el complemento de exportación
+    (addons/radioemblema) con _GetAndroidManifestActivityElementContents, que Godot copia en ambos.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.RadioEmblema"
+            android:value="es.radioemblema.android.RadioEmblemaPlugin" />
+
+        <service
+            android:name="es.radioemblema.android.playback.RadioPlaybackService"
+            android:description="@string/radioemblema_service_description"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|microphone"
+            android:stopWithTask="false" />
+    </application>
+</manifest>

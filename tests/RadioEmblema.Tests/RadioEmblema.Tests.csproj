@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Pruebas unitarias, de concurrencia, de estrés y de memoria (Zero-GC) de RadioEmblema con xUnit.
+    Compila las fuentes de src/ sin el símbolo GODOT (toda la lógica independiente del motor).
+    Ejecución: dotnet test -c Release (desde esta carpeta o pasando la ruta del .csproj).
+    Las pruebas de larga duración llevan el rasgo Categoria=Estres; para omitirlas se usa el
+    filtro de dotnet test con la expresión «Categoria!=Estres» (véase docs/PRUEBAS.md).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <LangVersion>14.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>CS1591</NoWarn>
+    <RootNamespace>RadioEmblema.Tests</RootNamespace>
+    <!-- Las mediciones de memoria usan el GC de estación de trabajo, no concurrente, para resultados deterministas. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/**/*.cs" LinkBase="src" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>
