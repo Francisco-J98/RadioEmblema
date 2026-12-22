@@ -16,6 +16,7 @@ public partial class LevelMeter : Control
     private float _shown;
     private float _peak;
     private double _peakAge;
+    private string _label = string.Empty;
 
     /// <summary>Crea el vúmetro.</summary>
     public LevelMeter()
@@ -25,7 +26,18 @@ public partial class LevelMeter : Control
     }
 
     /// <summary>Rótulo (p. ej. «Señal», «SNR», «Izq.»).</summary>
-    public string Label { get; set; } = string.Empty;
+    public string Label
+    {
+        get => _label;
+        set
+        {
+            if (!string.Equals(_label, value, System.StringComparison.Ordinal))
+            {
+                _label = value ?? string.Empty;
+                QueueRedraw();
+            }
+        }
+    }
 
     /// <summary>Valor mínimo de la escala.</summary>
     public float Minimum { get; set; } = -60f;

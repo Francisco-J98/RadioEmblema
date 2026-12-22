@@ -62,6 +62,7 @@ public sealed class RadioController : IAsyncDisposable
     private CancellationTokenSource _opCts = new();
     private CancellationTokenSource? _scanCts;
     private int _version;
+    private int _meterVersion;
     private int _busy;
     private double _now;
     private double _pendingTuneAt = -1;
@@ -121,6 +122,12 @@ public sealed class RadioController : IAsyncDisposable
 
     /// <summary>Contador de cambios visibles: las vistas se refrescan solo cuando varía (lectura atómica).</summary>
     public int Version => Volatile.Read(ref _version);
+
+    /// <summary>
+    /// Contador de cambios de los medidores (nivel de audio y señal). Va aparte de <see cref="Version"/> porque cambia
+    /// unas 20 veces por segundo: solo deben repintarse los vúmetros, no toda la interfaz.
+    /// </summary>
+    public int MeterVersion => Volatile.Read(ref _meterVersion);
 
     /// <summary>Indica si la radio está encendida (sonando o intentando sonar).</summary>
     public bool IsPowered { get; private set; }
@@ -1074,6 +1081,7 @@ public sealed class RadioController : IAsyncDisposable
             State = PlaybackState.Detenido;
             Metrics = SignalMetrics.Silence;
             LevelLeftDbfs = LevelRightDbfs = -120f;
+            Interlocked.Increment(ref _meterVersion);
             Touch();
         }
     }
@@ -1177,6 +1185,12 @@ public sealed class RadioController : IAsyncDisposable
         catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or InvalidOperationException or PlatformNotSupportedException)
         {
             Fail($"No se pudo completar la operación: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            // Cualquier otro fallo dejaba la tarea sin observar y la radio en «Conectando…» para siempre.
+            AppLog.Error("Error inesperado en una operación de la radio.", ex);
+            Fail(UiText.UnexpectedError);
         }
         finally
         {
@@ -1308,8 +1322,14 @@ public sealed class RadioController : IAsyncDisposable
         {
             if (Mode == ReceptionMode.Usb)
             {
+                // Los indicadores ESTÉREO y RDS forman parte de la pantalla; el nivel y la SNR, solo de los medidores.
+                bool flagsChanged = e.Metrics.IsStereo != Metrics.IsStereo || e.Metrics.HasRds != Metrics.HasRds;
                 Metrics = e.Metrics;
-                Touch();
+                Interlocked.Increment(ref _meterVersion);
+                if (flagsChanged)
+                {
+                    Touch();
+                }
             }
         }
     }
@@ -1318,9 +1338,14 @@ public sealed class RadioController : IAsyncDisposable
     {
         lock (_gate)
         {
+            if (MathF.Abs(e.LeftDbfs - LevelLeftDbfs) < 0.05f && MathF.Abs(e.RightDbfs - LevelRightDbfs) < 0.05f)
+            {
+                return; // En silencio el motor publica el mismo nivel 20 veces por segundo.
+            }
+
             LevelLeftDbfs = e.LeftDbfs;
             LevelRightDbfs = e.RightDbfs;
-            Touch();
+            Interlocked.Increment(ref _meterVersion);
         }
     }
 

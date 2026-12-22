@@ -29,6 +29,10 @@ public sealed unsafe class AAudioOutput : IAudioOutput
     private int _sampleRate;
     private int _channels = 2;
     private bool _disposed;
+    private int _reopening;
+
+    /// <summary>Esperas antes de cada intento de reapertura del flujo.</summary>
+    private static readonly int[] ReopenDelaysMs = { 50, 250, 750, 1500, 3000 };
 
     /// <inheritdoc />
     public string OutputName => "AAudio (Android)";
@@ -138,24 +142,52 @@ public sealed unsafe class AAudioOutput : IAudioOutput
         }
     }
 
+    /// <summary>
+    /// Reabre el flujo tras un error del dispositivo (auriculares o Bluetooth que se conectan o desconectan, reinicio
+    /// del servidor de audio). Lo intenta varias veces con esperas crecientes: justo después de una desconexión el
+    /// dispositivo nuevo puede tardar en estar listo, y un único intento fallido dejaba la app muda hasta reiniciarla.
+    /// </summary>
     private void Reopen()
     {
-        lock (_gate)
+        if (Interlocked.Exchange(ref _reopening, 1) != 0)
         {
-            if (_disposed || _renderer is null || !_self.IsAllocated)
+            return; // Ya hay una reapertura en curso.
+        }
+
+        try
+        {
+            RadioEmblemaException? last = null;
+            foreach (int delayMs in ReopenDelaysMs)
             {
-                return;
+                Thread.Sleep(delayMs);
+                lock (_gate)
+                {
+                    if (_disposed || _renderer is null || !_self.IsAllocated)
+                    {
+                        return;
+                    }
+
+                    CloseStream();
+                    try
+                    {
+                        OpenStream();
+                        return;
+                    }
+                    catch (RadioEmblemaException ex)
+                    {
+                        last = ex;
+                    }
+                }
             }
 
-            CloseStream();
-            try
+            if (last is not null)
             {
-                OpenStream();
+                EventBus.Post(new ErrorRaisedEvent(last.Code, "Se ha perdido la salida de audio del dispositivo.", last));
             }
-            catch (RadioEmblemaException ex)
-            {
-                EventBus.Post(new ErrorRaisedEvent(ex.Code, "Se ha perdido la salida de audio del dispositivo.", ex));
-            }
+        }
+        finally
+        {
+            Volatile.Write(ref _reopening, 0);
         }
     }
 
@@ -176,7 +208,18 @@ public sealed unsafe class AAudioOutput : IAudioOutput
             // Nunca propagar excepciones a código nativo: se emite silencio en este bloque.
         }
 
-        new Span<float>((void*)audioData, numFrames * 2).Clear();
+        // Silencio con el número real de canales del flujo (suponer 2 podía escribir fuera del búfer nativo).
+        int channels = 2;
+        try
+        {
+            channels = Math.Clamp(AAudioNative.AAudioStream_getChannelCount(stream), 1, 8);
+        }
+        catch (Exception)
+        {
+            // Sin información del flujo: se mantiene el estéreo solicitado al abrirlo.
+        }
+
+        new Span<float>((void*)audioData, Math.Max(0, numFrames) * channels).Clear();
         return AAudioNative.CallbackResultContinue;
     }
 
@@ -185,7 +228,8 @@ public sealed unsafe class AAudioOutput : IAudioOutput
     {
         try
         {
-            if (error == AAudioNative.ErrorDisconnected && GCHandle.FromIntPtr(userData).Target is AAudioOutput self)
+            // Solo cuenta el flujo en uso: un error tardío de un flujo ya sustituido no debe reabrir el nuevo.
+            if (GCHandle.FromIntPtr(userData).Target is AAudioOutput self && Volatile.Read(ref self._stream) == stream)
             {
                 // AAudio prohíbe cerrar el flujo desde esta retrollamada: se reabre en otro hilo.
                 Task.Run(self.Reopen);

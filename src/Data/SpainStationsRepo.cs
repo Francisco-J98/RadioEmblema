@@ -82,6 +82,17 @@ public sealed class SpainStationsRepo : IStationRepository
                 StationCatalogParseResult cached = StationCatalogParser.Parse(cache);
                 if (!cached.Stations.IsEmpty)
                 {
+                    // Una caché creada a partir de un catálogo integrado más antiguo conserva direcciones que la
+                    // actualización de la app ya ha corregido: manda el integrado y de la caché solo se aprovechan
+                    // las emisoras añadidas por la sincronización.
+                    StationCatalogParseResult? bundled = TryParseEmbedded(embedded);
+                    if (bundled is not null && IsCacheOlderThan(cached.Version, bundled.Version))
+                    {
+                        Load(bundled, CatalogOrigin.Embebido);
+                        Merge(cached.Stations, CatalogOrigin.Cache);
+                        return CatalogOrigin.Cache;
+                    }
+
                     Load(cached, CatalogOrigin.Cache);
                     return CatalogOrigin.Cache;
                 }
@@ -94,6 +105,50 @@ public sealed class SpainStationsRepo : IStationRepository
 
         LoadEmbedded(embedded);
         return CatalogOrigin.Embebido;
+    }
+
+    /// <summary>Analiza el catálogo integrado sin lanzar: si falta o es inválido, la caché válida sigue sirviendo.</summary>
+    /// <param name="embedded">Bytes del catálogo integrado (puede estar vacío).</param>
+    /// <returns>El resultado, o <c>null</c> si no se pudo analizar.</returns>
+    private static StationCatalogParseResult? TryParseEmbedded(ReadOnlySpan<byte> embedded)
+    {
+        if (embedded.IsEmpty)
+        {
+            return null;
+        }
+
+        try
+        {
+            return StationCatalogParser.Parse(embedded);
+        }
+        catch (StationCatalogException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Indica si una caché procede de un catálogo integrado anterior al actual. La versión de la caché tiene la
+    /// forma «AAAA.MM.DD+sync-AAAAMMDD»; solo se compara la parte anterior al «+», que es la del catálogo integrado
+    /// del que partió.
+    /// </summary>
+    /// <param name="cacheVersion">Versión declarada por la caché.</param>
+    /// <param name="embeddedVersion">Versión del catálogo integrado en la app.</param>
+    /// <returns><c>true</c> si la caché es más antigua. Complejidad O(n) en la longitud de las cadenas; sin asignaciones.</returns>
+    public static bool IsCacheOlderThan(string cacheVersion, string embeddedVersion)
+    {
+        ArgumentNullException.ThrowIfNull(cacheVersion);
+        ArgumentNullException.ThrowIfNull(embeddedVersion);
+        ReadOnlySpan<char> cacheBase = cacheVersion.AsSpan();
+        int plus = cacheBase.IndexOf('+');
+        if (plus >= 0)
+        {
+            cacheBase = cacheBase[..plus];
+        }
+
+        return cacheBase.Length > 0 && char.IsAsciiDigit(cacheBase[0])
+            && embeddedVersion.Length > 0 && char.IsAsciiDigit(embeddedVersion[0])
+            && cacheBase.CompareTo(embeddedVersion.AsSpan(), StringComparison.Ordinal) < 0;
     }
 
     /// <inheritdoc />
@@ -250,6 +305,16 @@ public sealed class SpainStationsRepo : IStationRepository
                         s.Streams, local.Frequencies, local.Website ?? s.Website, local.Network);
                     changed++;
                 }
+                else if (local.HasInternetStream && s.HasInternetStream
+                    && TryAppendReserveStreams(local.Streams, s.Streams, out ImmutableArray<StreamEndpoint> merged))
+                {
+                    // La emisora local conserva sus direcciones en cabeza; las remotas quedan de reserva por si
+                    // el servidor integrado deja de responder (el reproductor pasa solo a la siguiente).
+                    stations[existingIndex] = new Station(
+                        local.Id, local.Name, local.Scope, local.Communities, local.Provinces, local.Genres,
+                        merged, local.Frequencies, local.Website, local.Network);
+                    changed++;
+                }
 
                 continue;
             }
@@ -267,6 +332,57 @@ public sealed class SpainStationsRepo : IStationRepository
         }
 
         return changed;
+    }
+
+    /// <summary>Máximo de direcciones por emisora tras añadir las de reserva.</summary>
+    public const int MaxStreamsPerStation = 6;
+
+    /// <summary>
+    /// Añade a las direcciones locales las remotas que no estén ya (comparando la URL), hasta
+    /// <see cref="MaxStreamsPerStation"/>.
+    /// </summary>
+    /// <param name="local">Direcciones de la emisora integrada (se conservan primero y en su orden).</param>
+    /// <param name="remote">Direcciones de la emisora remota equivalente.</param>
+    /// <param name="merged">Resultado, si se añadió alguna.</param>
+    /// <returns><c>true</c> si hay direcciones nuevas. Complejidad O(n·m) con n, m ≤ 6.</returns>
+    private static bool TryAppendReserveStreams(ImmutableArray<StreamEndpoint> local, ImmutableArray<StreamEndpoint> remote, out ImmutableArray<StreamEndpoint> merged)
+    {
+        merged = local;
+        ImmutableArray<StreamEndpoint>.Builder? builder = null;
+        foreach (StreamEndpoint candidate in remote)
+        {
+            int count = builder?.Count ?? local.Length;
+            if (count >= MaxStreamsPerStation)
+            {
+                break;
+            }
+
+            bool known = false;
+            for (int i = 0; i < count && !known; i++)
+            {
+                StreamEndpoint existing = builder is null ? local[i] : builder[i];
+                known = Uri.Compare(existing.Url, candidate.Url, UriComponents.HttpRequestUrl, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0;
+            }
+
+            if (!known)
+            {
+                if (builder is null)
+                {
+                    builder = ImmutableArray.CreateBuilder<StreamEndpoint>(MaxStreamsPerStation);
+                    builder.AddRange(local);
+                }
+
+                builder.Add(candidate);
+            }
+        }
+
+        if (builder is null)
+        {
+            return false;
+        }
+
+        merged = builder.ToImmutable();
+        return true;
     }
 
     /// <summary>Cuenta emisoras por comunidad (para la vista de exploración por regiones). Sin asignaciones.</summary>

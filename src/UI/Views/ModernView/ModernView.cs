@@ -23,6 +23,8 @@ public partial class ModernView : VBoxContainer
     private readonly Label _title = new() { ThemeTypeVariation = "TitleLabel", TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, ClipText = true };
     private readonly Label _subtitle = new() { ThemeTypeVariation = "MutedLabel", TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, ClipText = true };
     private readonly TransportBar _transport = new();
+    private readonly VolumeBar _volume = new();
+    private readonly PanelContainer _card = new() { Name = "TarjetaSonando" };
     private readonly LineEdit _search = new() { PlaceholderText = "Buscar emisora, cadena o ciudad…", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(0, 76) };
     private readonly Button _all = new() { Text = "Todas", ToggleMode = true, ButtonPressed = true, ThemeTypeVariation = "ChipButton" };
     private readonly Button _favorites = new() { Text = "Favoritas", ToggleMode = true, ThemeTypeVariation = "ChipButton" };
@@ -39,7 +41,7 @@ public partial class ModernView : VBoxContainer
     public ModernView()
     {
         AddThemeConstantOverride("separation", 16);
-        var card = new PanelContainer();
+        PanelContainer card = _card;
         var cardBox = new VBoxContainer();
         cardBox.AddThemeConstantOverride("separation", 6);
         cardBox.AddChild(_state);
@@ -47,6 +49,7 @@ public partial class ModernView : VBoxContainer
         cardBox.AddChild(_subtitle);
         cardBox.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         cardBox.AddChild(_transport);
+        cardBox.AddChild(_volume);
         card.AddChild(cardBox);
         AddChild(card);
 
@@ -73,6 +76,7 @@ public partial class ModernView : VBoxContainer
         }
 
         _search.TextChanged += _ => Rebuild(resetScroll: true);
+        _search.TextSubmitted += _ => _search.ReleaseFocus(); // «Intro» cierra el teclado en pantalla.
         _all.Toggled += on => { if (on) { Rebuild(resetScroll: true); } };
         _favorites.Toggled += on => { if (on) { Rebuild(resetScroll: true); } };
         _community.ItemSelected += _ => Rebuild(resetScroll: true);
@@ -85,10 +89,50 @@ public partial class ModernView : VBoxContainer
     {
         _radio = radio ?? throw new ArgumentNullException(nameof(radio));
         _transport.Bind(radio);
+        _volume.Bind(radio);
         _list.Bind(radio);
         Rebuild(resetScroll: true);
         Refresh();
     }
+
+    /// <summary>
+    /// Tarjeta «sonando ahora» (estado, título, controles y volumen). En el diseño ancho la pantalla principal la
+    /// recoloca en la columna izquierda; en el estrecho es el primer hijo de esta vista.
+    /// </summary>
+    public Control Primary => _card;
+
+    /// <summary>Indica si el buscador tiene el foco del teclado.</summary>
+    public bool SearchHasFocus => _search.HasFocus();
+
+    /// <summary>Pone el cursor en el buscador (atajo Ctrl+F o «/»).</summary>
+    public void FocusSearch()
+    {
+        _search.GrabFocus();
+        _search.SelectAll();
+    }
+
+    /// <summary>Vacía el buscador y le quita el foco.</summary>
+    /// <returns><c>true</c> si había algo que deshacer (texto o foco).</returns>
+    public bool DismissSearch()
+    {
+        bool had = _search.Text.Length > 0 || _search.HasFocus();
+        if (_search.Text.Length > 0)
+        {
+            _search.Clear();
+            Rebuild(resetScroll: true);
+        }
+
+        _search.ReleaseFocus();
+        return had;
+    }
+
+    /// <summary>Reenvía a la lista las teclas de desplazamiento (Inicio, Fin, RePág, AvPág).</summary>
+    /// <param name="key">Tecla.</param>
+    /// <returns><c>true</c> si se ha usado.</returns>
+    public bool HandleNavigationKey(Key key) => _list.HandleNavigationKey(key);
+
+    /// <summary>Reconstruye la lista tras un cambio de catálogo (los índices anteriores dejan de valer).</summary>
+    public void InvalidateCatalog() => Rebuild(resetScroll: false);
 
     /// <summary>Muestra solo las favoritas (atajo desde otras vistas).</summary>
     public void ShowFavorites() => _favorites.ButtonPressed = true;
@@ -107,6 +151,7 @@ public partial class ModernView : VBoxContainer
         _title.Text = r.DisplayTitle;
         _subtitle.Text = r.DisplaySubtitle;
         _transport.Refresh();
+        _volume.Refresh();
 
         ImmutableArray<string> favorites = r.Favorites.Ids;
         if (r.Repository.Count != _lastCatalogCount || (_favorites.ButtonPressed && favorites != _lastFavorites))

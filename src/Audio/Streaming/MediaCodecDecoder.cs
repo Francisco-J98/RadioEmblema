@@ -147,6 +147,14 @@ public sealed unsafe class MediaCodecDecoder : IAudioDecoder
 
         nuint capacity;
         byte* buffer = AMediaCodec_getInputBuffer(_codec, (nuint)index, &capacity);
+        if (buffer == null)
+        {
+            // El códec entró en estado de error: devolver el búfer vacío y descartar la trama en vez de escribir
+            // en un puntero nulo (cierre inmediato de la app). El vigilante de la fuente reconstruirá la cadena.
+            AMediaCodec_queueInputBuffer(_codec, (nuint)index, 0, 0, 0, 0);
+            return true;
+        }
+
         int size = (int)Math.Min((nuint)accessUnit.Length, capacity);
         accessUnit[..size].CopyTo(new Span<byte>(buffer, size));
         AMediaCodec_queueInputBuffer(_codec, (nuint)index, 0, (nuint)size, (ulong)Math.Max(0, presentationTimeUs), 0);

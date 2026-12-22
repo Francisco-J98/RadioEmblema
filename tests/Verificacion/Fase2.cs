@@ -186,7 +186,7 @@ static class Fase2
         Check(master.IsMaster && master.Variants.Count == 3 && master.SelectVariant(256_000).AbsoluteUri == "https://x.es/radio/mid/index.m3u8" && master.Variants[1].Codecs == "mp4a.40.2,mp4a.40.5", "HLS: lista maestra y selección de variante (128 kbit/s)");
         var media = HlsPlaylist.Parse("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:1500\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\",IV=0x000102030405060708090A0B0C0D0E0F\n#EXTINF:6.0,\nseg1500.ts\n#EXTINF:5.9,\nseg1501.ts\n#EXT-X-KEY:METHOD=NONE\n#EXTINF:6.1,\n/abs/seg1502.aac\n", new Uri("https://x.es/radio/mid/index.m3u8"));
         Check(!media.IsMaster && media.Segments.Count == 3 && media.Segments[1].Sequence == 1501 && media.Segments[0].KeyUri!.AbsoluteUri == "https://x.es/radio/mid/key.bin" && media.Segments[0].KeyIv![15] == 0x0F && media.Segments[2].KeyUri == null && media.Segments[2].Uri.AbsoluteUri == "https://x.es/abs/seg1502.aac" && media.TargetDuration == 6 && !media.IsEnded, "HLS: lista de medios, secuencias, AES-128 e IV");
-        Check(HlsPlaylist.Parse("#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:4,\na.m4s\n#EXT-X-ENDLIST", new Uri("https://x.es/a.m3u8")).UsesFragmentedMp4, "HLS: fMP4 detectado como no soportado");
+        Check(HlsPlaylist.Parse("#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:4,\na.m4s\n#EXT-X-ENDLIST", new Uri("https://x.es/a.m3u8")).UsesFragmentedMp4, "HLS: fMP4 detectado (EXT-X-MAP)");
 
         // ICY.
         var audio = Enumerable.Range(0, 64).Select(i => (byte)i).ToArray(); var icyStream = new MemoryStream();

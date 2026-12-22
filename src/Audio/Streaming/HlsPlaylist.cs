@@ -24,8 +24,8 @@ public sealed record HlsSegment(Uri Uri, long Sequence, double Duration, Uri? Ke
 /// </summary>
 /// <remarks>
 /// El análisis asigna cadenas y listas; se ejecuta en el hilo de red cada pocos segundos, fuera de las
-/// rutas críticas de audio. Se rechazan explícitamente las características no soportadas
-/// (segmentos fMP4 con EXT-X-MAP y cifrado SAMPLE-AES).
+/// rutas críticas de audio. Se señala explícitamente lo no soportado (cifrado SAMPLE-AES); los segmentos fMP4
+/// (EXT-X-MAP) se leen con <see cref="FragmentedMp4Reader"/>.
 /// </remarks>
 public sealed class HlsPlaylist
 {
@@ -51,8 +51,14 @@ public sealed class HlsPlaylist
     /// <summary>Indica si la lista está cerrada (EXT-X-ENDLIST): no es directo.</summary>
     public bool IsEnded { get; private set; }
 
-    /// <summary>Indica si usa segmentos fMP4 (no soportados).</summary>
+    /// <summary>Indica si usa segmentos MP4 fragmentados (lista con <c>EXT-X-MAP</c>).</summary>
     public bool UsesFragmentedMp4 { get; private set; }
+
+    /// <summary>
+    /// Segmento de inicialización de los segmentos fMP4 (atributo URI de <c>EXT-X-MAP</c>), o <c>null</c> si la
+    /// lista usa MPEG-TS o audio empaquetado.
+    /// </summary>
+    public Uri? InitializationUri { get; private set; }
 
     /// <summary>Indica si usa cifrado distinto de AES-128 (no soportado).</summary>
     public bool UsesUnsupportedEncryption { get; private set; }
@@ -149,6 +155,11 @@ public sealed class HlsPlaylist
             else if (line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal))
             {
                 playlist.UsesFragmentedMp4 = true;
+                if (GetAttribute(line["#EXT-X-MAP:".Length..], "URI") is { Length: > 0 } mapUri
+                    && Uri.TryCreate(baseUri, mapUri, out Uri? map))
+                {
+                    playlist.InitializationUri = map;
+                }
             }
             else if (line.StartsWith("#EXT-X-ENDLIST", StringComparison.Ordinal))
             {

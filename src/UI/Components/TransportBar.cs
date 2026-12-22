@@ -59,6 +59,7 @@ public partial class TransportBar : HBoxContainer
         bool playing = r.IsPowered && !r.IsPaused;
         _play.IconKind = playing ? IconKind.Pausa : IconKind.Reproducir;
         _play.TooltipText = playing ? "Pausar" : "Reproducir";
+        _play.Busy = playing && r.State is PlaybackState.Conectando or PlaybackState.Almacenando or PlaybackState.Reconectando;
         bool favorite = r.IsCurrentFavorite;
         _favorite.IconKind = favorite ? IconKind.EstrellaLlena : IconKind.Estrella;
         _favorite.Active = favorite;

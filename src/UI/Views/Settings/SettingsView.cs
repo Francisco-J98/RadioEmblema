@@ -27,7 +27,12 @@ public partial class SettingsView : PanelContainer
     private ThemeService? _themes;
     private RadioController? _radio;
     private Func<string>? _catalogInfo;
+    private readonly MarginContainer _margin = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private bool _updating;
+    private int _safeLeft = 24;
+    private int _safeTop = 12;
+    private int _safeRight = 24;
+    private int _safeBottom = 48;
 
     /// <summary>Crea el panel.</summary>
     public SettingsView()
@@ -35,15 +40,9 @@ public partial class SettingsView : PanelContainer
         ThemeTypeVariation = "Panel";
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         AddChild(scroll);
-        var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        foreach (string side in new[] { "left", "right" })
-        {
-            margin.AddThemeConstantOverride("margin_" + side, 24);
-        }
-
-        margin.AddThemeConstantOverride("margin_top", 12);
-        margin.AddThemeConstantOverride("margin_bottom", 48);
+        MarginContainer margin = _margin;
         scroll.AddChild(margin);
+        ApplyMargins();
         var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         box.AddThemeConstantOverride("separation", 18);
         margin.AddChild(box);
@@ -118,6 +117,41 @@ public partial class SettingsView : PanelContainer
         box.AddChild(_catalog);
         box.AddChild(_sync);
         box.AddChild(new Label { Text = $"{UiText.AppName} · versión {ProjectSettings.GetSetting("application/config/version").AsString()}", ThemeTypeVariation = "MutedLabel" });
+    }
+
+    /// <summary>Ancho máximo del contenido (px lógicos): en pantallas anchas queda centrado en lugar de estirado.</summary>
+    public const float MaxContentWidth = 860f;
+
+    /// <summary>Fija los márgenes de la zona segura (muesca, barra de estado y de gestos).</summary>
+    /// <param name="left">Izquierda.</param>
+    /// <param name="top">Arriba.</param>
+    /// <param name="right">Derecha.</param>
+    /// <param name="bottom">Abajo.</param>
+    public void SetSafeMargins(int left, int top, int right, int bottom)
+    {
+        _safeLeft = Math.Max(24, left);
+        _safeTop = Math.Max(12, top);
+        _safeRight = Math.Max(24, right);
+        _safeBottom = Math.Max(48, bottom + 24);
+        ApplyMargins();
+    }
+
+    /// <inheritdoc />
+    public override void _Notification(int what)
+    {
+        if (what == (int)NotificationResized)
+        {
+            ApplyMargins();
+        }
+    }
+
+    private void ApplyMargins()
+    {
+        int extra = Math.Max(0, (int)((Size.X - MaxContentWidth) / 2f));
+        _margin.AddThemeConstantOverride("margin_left", Math.Max(_safeLeft, extra));
+        _margin.AddThemeConstantOverride("margin_right", Math.Max(_safeRight, extra));
+        _margin.AddThemeConstantOverride("margin_top", _safeTop);
+        _margin.AddThemeConstantOverride("margin_bottom", _safeBottom);
     }
 
     /// <summary>Se invoca al pulsar «Actualizar catálogo ahora».</summary>

@@ -1,6 +1,6 @@
 {
   "esquema": 1,
-  "version": "2026.12.19",
+  "version": "2026.12.22.2",
   "descripcion": "Catálogo base embebido de emisoras de España (RadioEmblema). Frecuencias en kHz. Las URL de flujo se refrescan con la sincronización de Radio-Browser.",
   "emisoras": [
     {
@@ -18,7 +18,12 @@
       "web": "https://www.rtve.es/radio/radio-nacional/",
       "streams": [
         {
-          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r1_main.m3u8",
+          "url": "https://dispatcher.rndfnk.com/crtve/rne1/main/mp3/high",
+          "codec": "mp3",
+          "kbps": 128
+        },
+        {
+          "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
           "codec": "hls",
           "kbps": 0
         }
@@ -59,7 +64,12 @@
       "web": "https://www.rtve.es/radio/radioclasica/",
       "streams": [
         {
-          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r2_main.m3u8",
+          "url": "https://dispatcher.rndfnk.com/crtve/rnerc/main/mp3/high",
+          "codec": "mp3",
+          "kbps": 128
+        },
+        {
+          "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r2_main.m3u8",
           "codec": "hls",
           "kbps": 0
         }
@@ -88,7 +98,12 @@
       "web": "https://www.rtve.es/radio/radio3/",
       "streams": [
         {
-          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r3_main.m3u8",
+          "url": "https://dispatcher.rndfnk.com/crtve/rner3/main/mp3/high",
+          "codec": "mp3",
+          "kbps": 128
+        },
+        {
+          "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r3_main.m3u8",
           "codec": "hls",
           "kbps": 0
         }
@@ -116,7 +131,12 @@
       "web": "https://www.rtve.es/radio/radio5/",
       "streams": [
         {
-          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r5_madrid_main.m3u8",
+          "url": "https://dispatcher.rndfnk.com/crtve/rne5/main/mp3/high",
+          "codec": "mp3",
+          "kbps": 128
+        },
+        {
+          "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r5_madrid_main.m3u8",
           "codec": "hls",
           "kbps": 0
         }
@@ -145,7 +165,12 @@
       "web": "https://www.rtve.es/radio/radioexterior/",
       "streams": [
         {
-          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_re_main.m3u8",
+          "url": "https://dispatcher.rndfnk.com/crtve/rneree/main/mp3/high",
+          "codec": "mp3",
+          "kbps": 128
+        },
+        {
+          "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_re_main.m3u8",
           "codec": "hls",
           "kbps": 0
         }
@@ -327,6 +352,11 @@
           "url": "https://net1-cope-rrcast.flumotion.com/cope/net1.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://flucast09-h-cloud.flumotion.com/cope/net1.mp3",
+          "codec": "mp3",
+          "kbps": 0
         }
       ],
       "frecuencias": [
@@ -355,6 +385,11 @@
           "url": "https://cadena100-cope-rrcast.flumotion.com/cope/cadena100.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://cadena100-cope.flumotion.com/playlist.m3u8",
+          "codec": "hls",
+          "kbps": 0
         }
       ],
       "frecuencias": [
@@ -383,6 +418,11 @@
           "url": "https://rockfm-cope-rrcast.flumotion.com/cope/rockfm.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://rockfm-cope.flumotion.com/playlist.m3u8",
+          "codec": "hls",
+          "kbps": 0
         }
       ],
       "frecuencias": [
@@ -411,6 +451,11 @@
           "url": "https://megastar-cope-rrcast.flumotion.com/cope/megastar.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://megastar-cope.flumotion.com/playlist.m3u8",
+          "codec": "hls",
+          "kbps": 0
         }
       ],
       "frecuencias": []
@@ -429,6 +474,11 @@
       ],
       "web": "https://www.ondacero.es/",
       "streams": [
+        {
+          "url": "https://radio-atres-live.ondacero.es/api/livestream-redirect/OCAAC.aac",
+          "codec": "aac",
+          "kbps": 0
+        },
         {
           "url": "https://atres-live.ondacero.es/live/ondacero/master.m3u8",
           "codec": "hls",
@@ -457,6 +507,11 @@
       "web": "https://www.europafm.com/",
       "streams": [
         {
+          "url": "https://radio-atres-live.ondacero.es/api/livestream-redirect/EFMAAC.aac",
+          "codec": "aac",
+          "kbps": 0
+        },
+        {
           "url": "https://atres-live.europafm.com/live/europafm/master.m3u8",
           "codec": "hls",
           "kbps": 0
@@ -484,6 +539,11 @@
       ],
       "web": "https://www.melodia-fm.com/",
       "streams": [
+        {
+          "url": "https://radio-atres-live.ondacero.es/api/livestream-redirect/MELODIA_FMAAC.aac",
+          "codec": "aac",
+          "kbps": 0
+        },
         {
           "url": "https://atres-live.melodia-fm.com/live/melodiafm/master.m3u8",
           "codec": "hls",
@@ -516,6 +576,11 @@
           "url": "https://libertaddigital-radio-live1.flumotion.com/libertaddigital/ld-live1-low.mp3",
           "codec": "mp3",
           "kbps": 64
+        },
+        {
+          "url": "https://libertaddigital-radio-live1.flumotion.com/libertaddigital/ld-live1-high.mp3",
+          "codec": "mp3",
+          "kbps": 0
         }
       ],
       "frecuencias": [
@@ -571,6 +636,11 @@
           "url": "https://hitfm.kissfmradio.cires21.com/hitfm.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://kissfm.kissfmradio.cires21.com/hitfm.mp3",
+          "codec": "mp3",
+          "kbps": 0
         }
       ],
       "frecuencias": []
@@ -790,6 +860,11 @@
           "url": "https://shoutcast.ccma.cat/ccma/catalunyaradioHD.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://directes-radio-int.3catdirectes.cat/live-content/catalunya-radio-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
         }
       ],
       "frecuencias": [
@@ -852,6 +927,11 @@
           "url": "https://shoutcast.ccma.cat/ccma/catalunyamusicaHD.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://directes-radio-int.3catdirectes.cat/live-content/catalunya-musica-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
         }
       ],
       "frecuencias": [
@@ -884,6 +964,11 @@
           "url": "https://shoutcast.ccma.cat/ccma/icatHD.mp3",
           "codec": "mp3",
           "kbps": 128
+        },
+        {
+          "url": "https://directes-radio-int.3catdirectes.cat/live-content/icat-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
         }
       ],
       "frecuencias": []
@@ -905,7 +990,12 @@
       "web": "https://www.rtve.es/radio/radio4/",
       "streams": [
         {
-          "url": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r4_main.m3u8",
+          "url": "https://dispatcher.rndfnk.com/crtve/rner4/main/mp3/high",
+          "codec": "mp3",
+          "kbps": 128
+        },
+        {
+          "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r4_main.m3u8",
           "codec": "hls",
           "kbps": 0
         }
@@ -1051,6 +1141,11 @@
       "web": "https://www.crtvg.es/rg",
       "streams": [
         {
+          "url": "https://crtvg-radiogalega-hls.flumotion.cloud/playlist.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        },
+        {
           "url": "https://crtvg-radiogalega-hls.flumotion.com/playlist.m3u8",
           "codec": "hls",
           "kbps": 0
@@ -1159,6 +1254,11 @@
       ],
       "web": "https://www.eitb.eus/eu/irratia/euskadi-irratia/",
       "streams": [
+        {
+          "url": "https://multimedia.eitb.eus/live-content/euskadirratia-hls/master.m3u8",
+          "codec": "hls",
+          "kbps": 0
+        },
         {
           "url": "https://multimedia.eitb.eus/live-content/euskadiirratia-hls/master.m3u8",
           "codec": "hls",

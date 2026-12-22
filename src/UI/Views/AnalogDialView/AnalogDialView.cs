@@ -23,6 +23,8 @@ public partial class AnalogDialView : VBoxContainer
     private readonly LevelMeter _meterB = new() { Label = "SNR", Minimum = 0f, Maximum = 40f, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly FrequencyDial _dial = new();
     private readonly TransportBar _transport = new();
+    private readonly VolumeBar _volume = new();
+    private readonly VBoxContainer _primary = new() { Name = "PantallaAnalogica" };
     private readonly GridContainer _presets = new() { Columns = 3 };
     private readonly Label _presetsHint = new() { ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Button[] _presetButtons = new Button[MaxPresets];
@@ -30,19 +32,23 @@ public partial class AnalogDialView : VBoxContainer
     private RadioController? _radio;
     private ImmutableArray<string> _lastFavorites;
     private Station? _lastPresetHighlight;
+    private bool? _metersUsb;
 
     /// <summary>Crea la vista.</summary>
     public AnalogDialView()
     {
         AddThemeConstantOverride("separation", 16);
-        AddChild(_display);
+        _primary.AddThemeConstantOverride("separation", 16);
+        _primary.AddChild(_display);
         var meters = new HBoxContainer();
         meters.AddThemeConstantOverride("separation", 20);
         meters.AddChild(_meterA);
         meters.AddChild(_meterB);
         var metersPanel = new PanelContainer();
         metersPanel.AddChild(meters);
-        AddChild(metersPanel);
+        _primary.AddChild(metersPanel);
+        _primary.AddChild(_volume);
+        AddChild(_primary);
         AddChild(_dial);
         AddChild(_transport);
 
@@ -72,6 +78,12 @@ public partial class AnalogDialView : VBoxContainer
         AddChild(_presetsHint);
     }
 
+    /// <summary>
+    /// Pantalla, vúmetros y volumen. En el diseño ancho la pantalla principal los recoloca en la columna izquierda;
+    /// en el estrecho son el primer hijo de esta vista.
+    /// </summary>
+    public Control Primary => _primary;
+
     /// <summary>Asocia la vista al presentador.</summary>
     /// <param name="radio">Presentador.</param>
     /// <exception cref="ArgumentNullException">Si es nulo.</exception>
@@ -80,6 +92,7 @@ public partial class AnalogDialView : VBoxContainer
         _radio = radio ?? throw new ArgumentNullException(nameof(radio));
         _dial.Bind(radio);
         _transport.Bind(radio);
+        _volume.Bind(radio);
         Refresh();
     }
 
@@ -92,30 +105,54 @@ public partial class AnalogDialView : VBoxContainer
         }
 
         _display.Refresh(r);
+        RefreshMeters();
+        _dial.Refresh();
+        _transport.Refresh();
+        _volume.Refresh();
+        RefreshPresets(r);
+    }
+
+    /// <summary>
+    /// Actualiza solo los vúmetros. Se llama unas 20 veces por segundo mientras suena, por eso no toca nada más: ni
+    /// textos, ni dial, ni presintonías.
+    /// </summary>
+    public void RefreshMeters()
+    {
+        if (_radio is not { } r)
+        {
+            return;
+        }
+
         if (r.Mode == ReceptionMode.Usb)
         {
-            _meterA.Label = "Señal (dBFS)";
-            _meterA.Minimum = -90f;
-            _meterB.Label = "SNR (dB)";
-            _meterB.Minimum = 0f;
-            _meterB.Maximum = 40f;
+            if (_metersUsb != true)
+            {
+                _metersUsb = true;
+                _meterA.Label = "Señal (dBFS)";
+                _meterA.Minimum = -90f;
+                _meterB.Label = "SNR (dB)";
+                _meterB.Minimum = 0f;
+                _meterB.Maximum = 40f;
+            }
+
             _meterA.SetValue(r.IsPowered ? r.Metrics.LevelDbfs : -120f);
             _meterB.SetValue(r.IsPowered ? r.Metrics.SnrDb : 0f);
         }
         else
         {
-            _meterA.Label = "Audio izq. (dBFS)";
-            _meterA.Minimum = -48f;
-            _meterB.Label = "Audio der. (dBFS)";
-            _meterB.Minimum = -48f;
-            _meterB.Maximum = 0f;
+            if (_metersUsb != false)
+            {
+                _metersUsb = false;
+                _meterA.Label = "Audio izq. (dBFS)";
+                _meterA.Minimum = -48f;
+                _meterB.Label = "Audio der. (dBFS)";
+                _meterB.Minimum = -48f;
+                _meterB.Maximum = 0f;
+            }
+
             _meterA.SetValue(r.LevelLeftDbfs);
             _meterB.SetValue(r.LevelRightDbfs);
         }
-
-        _dial.Refresh();
-        _transport.Refresh();
-        RefreshPresets(r);
     }
 
     private void RefreshPresets(RadioController r)

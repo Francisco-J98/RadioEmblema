@@ -8,7 +8,7 @@ RadioEmblema escucha las emisoras de toda España (Península, Illes Balears, Ca
 |---------|---------------|
 | Android 8 o superior (32 y 64 bits) | Copia el APK al móvil, ábrelo y permite «Instalar aplicaciones desconocidas» para el gestor de archivos. Al abrir la app por primera vez acepta el permiso de notificaciones: hace falta para los controles en la pantalla de bloqueo. |
 | Windows 10 y 11 (64 bits) | Descomprime el ZIP en una carpeta (no lo ejecutes desde dentro del ZIP) y abre `RadioEmblema.exe`. Si SmartScreen avisa, pulsa *Más información → Ejecutar de todas formas*. En las ediciones **N** de Windows instala el *Media Feature Pack*. |
-| Linux x86_64 | Descomprime el `.tar.gz`, da permiso de ejecución (`chmod +x RadioEmblema.x86_64`) y ábrelo. En Linux la interfaz funciona, pero no hay radio por Internet (falta un decodificador de audio del sistema). |
+| Linux x86_64 | Descomprime el `.tar.gz`, da permiso de ejecución (`chmod +x RadioEmblema.x86_64`) y ábrelo. Desde la 1.1.0 también suena la radio por Internet (MP3 y AAC). |
 
 ## 2. Primeros pasos
 
@@ -83,13 +83,36 @@ Abre **Ajustes** desde la cabecera:
 
 Si desconectas el receptor mientras suena, la app lo detecta, avisa y vuelve a Internet sin cerrarse. Con RTL-SDR usa una antena adecuada para FM (mejor fuera de casa o cerca de una ventana).
 
+## 9 bis. Ventana ancha y teclado (escritorio, tabletas y teclados externos)
+
+Si la ventana o la pantalla es apaisada, la app usa dos columnas: a la izquierda la emisora que suena, el volumen y la botonera; a la derecha la lista o el dial. Al estrechar la ventana vuelve al diseño de móvil.
+
+| Tecla | Acción |
+|-------|--------|
+| Espacio | Reproducir o pausar |
+| ← / → | Emisora anterior / siguiente |
+| ↑ / ↓ | Subir / bajar el volumen |
+| + / − | Sintonía fina |
+| M | Silencio |
+| B | Banda AM/FM |
+| F | Guardar o quitar de favoritas |
+| S | Escanear |
+| V | Cambiar de estética |
+| Ctrl+F o / | Buscar emisora |
+| Inicio, Fin, Re Pág, Av Pág | Moverse por la lista |
+| Ctrl+, | Ajustes |
+| Esc | Cerrar Ajustes o limpiar el buscador |
+| F11 | Pantalla completa (escritorio) |
+
+También funcionan las teclas multimedia (reproducir, detener, anterior y siguiente). Mientras escribes en el buscador, las letras van al buscador.
+
 ## 10. Si algo falla
 
 | Problema | Qué hacer |
 |----------|-----------|
 | «RadioEmblema no ha podido arrancar» | Pulsa *Reintentar*. Si sigue igual, *Restablecer ajustes y reintentar*: aparta tus preferencias sin borrarlas. |
-| Una emisora no suena | Prueba otra emisora. Algunas cambian de dirección: actualiza el catálogo en Ajustes. |
-| Windows: «Media Foundation no pudo…» | Usa la versión 1.0.7 o posterior. En Windows N instala el *Media Feature Pack*. Las emisoras Ogg no suenan en Windows; la app prueba otro servidor de la emisora si lo hay. |
+| Una emisora no suena | Las emisoras atenuadas en la lista no tienen dirección de Internet («Solo antena»). Si no es el caso, prueba otra emisora. Algunas cambian de dirección: actualiza el catálogo en Ajustes. |
+| Windows: «Media Foundation no pudo…» | Usa la versión 1.0.7 o posterior. En Windows N instala el *Media Feature Pack*. Desde la 1.1.0, si Media Foundation no está disponible se usa un decodificador incluido en la app. Las emisoras Ogg no suenan en Windows ni en Linux; la app prueba otro servidor de la emisora si lo hay. |
 | Sin sonido en Windows | Comprueba el dispositivo de salida predeterminado y el mezclador de volumen. |
 | Android se corta en segundo plano | Quita la optimización de batería (apartado 8). |
 | No detecta el receptor USB | Comprueba el adaptador OTG y acepta el permiso. Algunos móviles necesitan activar OTG en sus ajustes. |

@@ -40,8 +40,17 @@ public partial class MainScreen : Control
     private const double FrameErrorReportSeconds = 60.0;
     private const double NotificationPermissionDelaySeconds = 1.5;
     private const string AndroidPackage = "es.radioemblema.app";
-    private const int MinWindowWidth = 360;
-    private const int MinWindowHeight = 640;
+    private const int MinWindowWidth = 380;
+    private const int MinWindowHeight = 560;
+
+    /// <summary>Relación de aspecto (ancho/alto) a partir de la cual se usa el diseño ancho de dos columnas.</summary>
+    private const float WideAspect = 1.3f;
+
+    /// <summary>Tamaño lógico de referencia del diseño ancho (escritorio, tableta o móvil en horizontal).</summary>
+    private static readonly Vector2I WideBaseSize = new(1500, 1000);
+
+    /// <summary>Ancho de la columna izquierda del diseño ancho (px lógicos).</summary>
+    private const float SideColumnWidth = 700f;
 
     private readonly SubscriptionBag _subscriptions = new();
     private SettingsManager _settings = null!;
@@ -54,6 +63,18 @@ public partial class MainScreen : Control
     private AndroidUsbBridge? _bridge;
     private GodotAndroidPlugin? _plugin;
     private MarginContainer _safeArea = null!;
+    private BoxContainer _body = null!;
+    private VBoxContainer _side = null!;
+    private VBoxContainer _primarySlot = null!;
+    private Control _sideSpacer = null!;
+    private MarginContainer _toastLayer = null!;
+    private Tween? _toastTween;
+    private string? _shownStatus;
+    private bool _shownStatusIsError;
+    private bool _wide;
+    private bool _layoutReady;
+    private bool _updatingLayout;
+    private int _seenMeterVersion = -1;
     private ModernView _modern = null!;
     private AnalogDialView _analog = null!;
     private ScrollContainer _analogScroll = null!;
@@ -145,7 +166,7 @@ public partial class MainScreen : Control
     {
         if (!OperatingSystem.IsAndroid())
         {
-            DisplayServer.WindowSetMinSize(new Vector2I(MinWindowWidth, MinWindowHeight));
+            FitDesktopWindow();
         }
 
         Paso("preferencias");
@@ -207,8 +228,8 @@ public partial class MainScreen : Control
         _subscriptions.Add(EventBus.Subscribe<ThemeChangedEvent>(OnThemeChanged));
         _subscriptions.Add(EventBus.Subscribe<CatalogUpdatedEvent>(OnCatalogUpdated));
         _subscriptions.Add(EventBus.Subscribe<ErrorRaisedEvent>(OnErrorRaised));
-        GetTree().Root.SizeChanged += UpdateSafeArea;
-        UpdateSafeArea();
+        GetTree().Root.SizeChanged += UpdateLayout;
+        UpdateLayout();
 
         if (_settings.LastError is { } error)
         {
@@ -256,6 +277,17 @@ public partial class MainScreen : Control
                 RefreshViews();
             }
 
+            // Los vúmetros cambian unas 20 veces por segundo: se repintan ellos solos, sin tocar el resto.
+            int meterVersion = _radio.MeterVersion;
+            if (meterVersion != _seenMeterVersion)
+            {
+                _seenMeterVersion = meterVersion;
+                if (_themes.Style == ViewStyle.Analogica)
+                {
+                    _analog.RefreshMeters();
+                }
+            }
+
             if (now - _lastSave > SaveIntervalSeconds)
             {
                 _lastSave = now;
@@ -285,12 +317,151 @@ public partial class MainScreen : Control
                 _settings?.SaveIfDirty();
                 break;
             case NotificationWMGoBackRequest:
+                // Botón «Atrás» de Android: cierra Ajustes o, si no, limpia el buscador y oculta el teclado.
                 if (_started && _settingsView is { Visible: true })
                 {
                     _settingsView.Close();
                 }
+                else if (_started && _themes.Style == ViewStyle.Moderna)
+                {
+                    _modern.DismissSearch();
+                }
 
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Atajos de teclado (escritorio y teclados o mandos multimedia en Android). Solo llegan aquí las teclas que
+    /// ningún control ha usado, así que no interfieren al escribir en el buscador.
+    /// </summary>
+    /// <param name="event">Evento de teclado.</param>
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (!_started || @event is not InputEventKey { Pressed: true } key)
+        {
+            return;
+        }
+
+        bool handled = true;
+        bool first = !key.Echo;
+        bool command = key.CtrlPressed || key.MetaPressed;
+        if (_settingsView.Visible)
+        {
+            if (key.Keycode != Key.Escape)
+            {
+                return;
+            }
+
+            _settingsView.Close();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        switch (key.Keycode)
+        {
+            case Key.Space when first:
+            case Key.Mediaplay when first:
+                _radio.TogglePlayPause();
+                break;
+            case Key.Mediastop when first:
+                _radio.PowerOff();
+                break;
+            case Key.Right when first:
+            case Key.Medianext when first:
+                _radio.Next();
+                break;
+            case Key.Left when first:
+            case Key.Mediaprevious when first:
+                _radio.Previous();
+                break;
+            case Key.Up:
+                _radio.SetVolume(MathF.Round((_radio.Volume + 0.05f) * 20f) / 20f);
+                break;
+            case Key.Down:
+                _radio.SetVolume(MathF.Round((_radio.Volume - 0.05f) * 20f) / 20f);
+                break;
+            case Key.Plus or Key.KpAdd:
+                _radio.FineTune(+1);
+                break;
+            case Key.Minus or Key.KpSubtract:
+                _radio.FineTune(-1);
+                break;
+            case Key.F when command && first:
+            case Key.Slash when first:
+                if (_themes.Style != ViewStyle.Moderna)
+                {
+                    _themes.ApplyStyle(ViewStyle.Moderna);
+                }
+
+                _modern.FocusSearch();
+                break;
+            case Key.M when first && !command:
+                _radio.ToggleMute();
+                break;
+            case Key.B when first && !command:
+                _radio.ToggleBand();
+                break;
+            case Key.F when first:
+                _radio.ToggleFavorite();
+                break;
+            case Key.S when first && !command:
+                _radio.Scan(+1);
+                break;
+            case Key.V when first && !command:
+                _themes.ApplyStyle(_themes.Style == ViewStyle.Moderna ? ViewStyle.Analogica : ViewStyle.Moderna);
+                break;
+            case Key.Comma when command && first:
+                _settingsView.Open();
+                break;
+            case Key.Escape when first:
+                handled = _themes.Style == ViewStyle.Moderna && _modern.DismissSearch();
+                break;
+            case Key.F11 when first && !OperatingSystem.IsAndroid():
+                DisplayServer.WindowSetMode(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen
+                    ? DisplayServer.WindowMode.Windowed
+                    : DisplayServer.WindowMode.Fullscreen);
+                break;
+            case Key.Home or Key.End or Key.Pageup or Key.Pagedown:
+                handled = _themes.Style == ViewStyle.Moderna && _modern.HandleNavigationKey(key.Keycode);
+                break;
+            default:
+                handled = false;
+                break;
+        }
+
+        if (handled)
+        {
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    /// <summary>
+    /// Ajusta la ventana de escritorio a la pantalla: tamaño mínimo utilizable y, si la ventana por defecto no cabe
+    /// (portátiles de 768 px de alto), la reduce y la centra en lugar de dejarla cortada.
+    /// </summary>
+    private static void FitDesktopWindow()
+    {
+        DisplayServer.WindowSetMinSize(new Vector2I(MinWindowWidth, MinWindowHeight));
+        if (DisplayServer.WindowGetMode() != DisplayServer.WindowMode.Windowed || Engine.IsEmbeddedInEditor())
+        {
+            return;
+        }
+
+        Rect2I usable = DisplayServer.ScreenGetUsableRect(DisplayServer.WindowGetCurrentScreen());
+        Vector2I size = DisplayServer.WindowGetSize();
+        if (usable.Size.X < MinWindowWidth || usable.Size.Y < MinWindowHeight)
+        {
+            return;
+        }
+
+        var fitted = new Vector2I(
+            Math.Clamp(size.X, MinWindowWidth, usable.Size.X * 92 / 100),
+            Math.Clamp(size.Y, MinWindowHeight, usable.Size.Y * 88 / 100));
+        if (fitted != size)
+        {
+            DisplayServer.WindowSetSize(fitted);
+            DisplayServer.WindowSetPosition(usable.Position + ((usable.Size - fitted) / 2));
         }
     }
 
@@ -438,9 +609,15 @@ public partial class MainScreen : Control
         _safeArea.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(_safeArea);
 
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 14);
-        _safeArea.AddChild(column);
+        // Cuerpo: en vertical (móvil) apila cabecera, vista y botonera; en horizontal (diseño ancho) deja a la
+        // izquierda la columna con cabecera, «sonando ahora» y botonera, y a la derecha la lista o el dial.
+        _body = new BoxContainer { Vertical = true };
+        _body.AddThemeConstantOverride("separation", 14);
+        _safeArea.AddChild(_body);
+
+        _side = new VBoxContainer { Name = "ColumnaLateral" };
+        _side.AddThemeConstantOverride("separation", 14);
+        _body.AddChild(_side);
 
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", 8);
@@ -454,10 +631,16 @@ public partial class MainScreen : Control
         header.AddChild(_modeChip);
         header.AddChild(_viewToggle);
         header.AddChild(settingsButton);
-        column.AddChild(header);
+        _side.AddChild(header);
 
-        var host = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
-        column.AddChild(host);
+        _primarySlot = new VBoxContainer { Visible = false, Name = "HuecoPrincipal" };
+        _primarySlot.AddThemeConstantOverride("separation", 16);
+        _side.AddChild(_primarySlot);
+        _sideSpacer = new Control { SizeFlagsVertical = SizeFlags.ExpandFill, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        _side.AddChild(_sideSpacer);
+
+        var host = new Control { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _body.AddChild(host);
         _modern = new ModernView { Name = "VistaModerna" };
         _modern.SetAnchorsPreset(LayoutPreset.FullRect);
         host.AddChild(_modern);
@@ -467,13 +650,30 @@ public partial class MainScreen : Control
         _analogScroll.AddChild(_analog);
         host.AddChild(_analogScroll);
 
-        _toast = new PanelContainer { ThemeTypeVariation = "ToastPanel", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-        _toastLabel = new Label { ThemeTypeVariation = "ToastLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
-        _toast.AddChild(_toastLabel);
-        column.AddChild(_toast);
-
         _deck = new ControlDeck { Name = "Botonera" };
-        column.AddChild(_deck);
+        _body.AddChild(_deck);
+
+        // Los avisos flotan sobre el contenido: antes ocupaban sitio en la columna y la lista «saltaba» al aparecer.
+        _toastLayer = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, Name = "Avisos" };
+        _toastLayer.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_toastLayer);
+        _toast = new PanelContainer
+        {
+            ThemeTypeVariation = "ToastPanel",
+            Visible = false,
+            MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+            SizeFlagsVertical = SizeFlags.ShrinkEnd,
+        };
+        _toastLabel = new Label
+        {
+            ThemeTypeVariation = "ToastLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _toast.AddChild(_toastLabel);
+        _toastLayer.AddChild(_toast);
 
         _settingsView = new SettingsView { Visible = false, Name = "Ajustes" };
         _settingsView.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -498,15 +698,155 @@ public partial class MainScreen : Control
         }
 
         _deck.Refresh();
-        _modeChip.Text = _radio.Mode == ReceptionMode.Usb ? "USB" : string.Empty;
-        string? status = _radio.StatusText;
-        _toast.Visible = status is not null;
-        if (status is not null)
+        string chip = _radio.Mode == ReceptionMode.Usb ? "USB" : string.Empty;
+        if (!ReferenceEquals(_modeChip.Text, chip) && _modeChip.Text != chip)
         {
-            _toastLabel.Text = status;
-            _toast.ThemeTypeVariation = _radio.StatusIsError ? "ToastErrorPanel" : "ToastPanel";
-            _toastLabel.AddThemeColorOverride("font_color", UiTheme.ToGodot(_radio.StatusIsError ? UiTheme.Tokens.OnDanger : UiTheme.Tokens.Background));
+            _modeChip.Text = chip;
         }
+
+        ShowToast(_radio.StatusText, _radio.StatusIsError);
+    }
+
+    /// <summary>Muestra, cambia u oculta el aviso flotante con un fundido corto.</summary>
+    /// <param name="status">Texto, o <c>null</c> para ocultarlo.</param>
+    /// <param name="isError">Si es un error (fondo de peligro).</param>
+    private void ShowToast(string? status, bool isError)
+    {
+        if (string.Equals(status, _shownStatus, StringComparison.Ordinal) && isError == _shownStatusIsError)
+        {
+            return;
+        }
+
+        bool wasVisible = _shownStatus is not null;
+        _shownStatus = status;
+        _shownStatusIsError = isError;
+        _toastTween?.Kill();
+        if (status is null)
+        {
+            _toastTween = CreateTween();
+            _toastTween.TweenProperty(_toast, "modulate:a", 0f, 0.18);
+            _toastTween.TweenCallback(Callable.From(() => _toast.Visible = false));
+            return;
+        }
+
+        _toastLabel.Text = status;
+        _toast.ThemeTypeVariation = isError ? "ToastErrorPanel" : "ToastPanel";
+        _toastLabel.AddThemeColorOverride("font_color", UiTheme.ToGodot(isError ? UiTheme.Tokens.OnDanger : UiTheme.Tokens.Background));
+        PlaceToast();
+        _toast.Visible = true;
+        if (!wasVisible)
+        {
+            _toast.Modulate = new Color(1f, 1f, 1f, 0f);
+        }
+
+        _toastTween = CreateTween();
+        _toastTween.TweenProperty(_toast, "modulate:a", 1f, 0.15);
+    }
+
+    /// <summary>Coloca el aviso abajo y centrado: sobre la botonera en móvil, sobre la zona de contenido en ancho.</summary>
+    private void PlaceToast()
+    {
+        Vector2 viewport = GetViewportRect().Size;
+        float width = Mathf.Min(640f, viewport.X - 96f);
+        _toastLabel.CustomMinimumSize = new Vector2(Mathf.Max(200f, width), 0);
+        int bottom = _safeArea.GetThemeConstant("margin_bottom") + 22;
+        if (!_wide)
+        {
+            bottom += (int)_deck.Size.Y + 14;
+        }
+
+        _toastLayer.AddThemeConstantOverride("margin_bottom", bottom);
+        _toastLayer.AddThemeConstantOverride("margin_left", _wide ? (int)SideColumnWidth + 48 : 24);
+        _toastLayer.AddThemeConstantOverride("margin_right", 24);
+    }
+
+    /// <summary>
+    /// Elige el diseño según la forma de la ventana o de la pantalla y ajusta la escala lógica.
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Estrecho</b> (móvil en vertical): una columna sobre 720 px lógicos de ancho.</para>
+    /// <para><b>Ancho</b> (escritorio, tableta o móvil en horizontal): dos columnas sobre 1500 × 1000 px lógicos. Sin
+    /// este cambio de referencia, una ventana apaisada mostraba la interfaz de móvil a media escala y estirada.</para>
+    /// </remarks>
+    private void UpdateLayout()
+    {
+        if (_updatingLayout)
+        {
+            return;
+        }
+
+        _updatingLayout = true;
+        try
+        {
+            Vector2I window = DisplayServer.WindowGetSize();
+            if (window.X > 0 && window.Y > 0)
+            {
+                float aspect = window.X / (float)window.Y;
+                bool wide = aspect >= WideAspect;
+
+                // En ventanas casi cuadradas la referencia de alto baja de 1600 a 1200 para no encoger tanto la letra.
+                Vector2I baseSize = wide
+                    ? WideBaseSize
+                    : new Vector2I(720, (int)Mathf.Lerp(1600f, 1200f, Mathf.Clamp((aspect - 0.6f) / 0.3f, 0f, 1f)));
+                Window root = GetTree().Root;
+                if (root.ContentScaleSize != baseSize)
+                {
+                    root.ContentScaleSize = baseSize;
+                }
+
+                if (wide != _wide || !_layoutReady)
+                {
+                    ApplyLayout(wide);
+                }
+            }
+
+            UpdateSafeArea();
+            if (_shownStatus is not null)
+            {
+                PlaceToast();
+            }
+        }
+        finally
+        {
+            _updatingLayout = false;
+        }
+    }
+
+    private void ApplyLayout(bool wide)
+    {
+        _wide = wide;
+        _layoutReady = true;
+        _body.Vertical = !wide;
+        _body.AddThemeConstantOverride("separation", wide ? 28 : 14);
+        MoveTo(_modern.Primary, wide ? _primarySlot : _modern, 0);
+        MoveTo(_analog.Primary, wide ? _primarySlot : _analog, 0);
+        MoveTo(_deck, wide ? _side : _body, -1);
+        _primarySlot.Visible = wide;
+        _sideSpacer.Visible = wide;
+        _side.CustomMinimumSize = wide ? new Vector2(SideColumnWidth, 0) : Vector2.Zero;
+        _side.SizeFlagsHorizontal = wide ? SizeFlags.ShrinkBegin : SizeFlags.Fill;
+        UpdatePrimaryVisibility();
+        _seenVersion = -1;
+    }
+
+    /// <summary>En el diseño ancho las dos «pantallas» comparten hueco: solo se ve la de la estética activa.</summary>
+    private void UpdatePrimaryVisibility()
+    {
+        bool analog = _themes.Style == ViewStyle.Analogica;
+        _modern.Primary.Visible = !_wide || !analog;
+        _analog.Primary.Visible = !_wide || analog;
+    }
+
+    private static void MoveTo(Node node, Node parent, int index)
+    {
+        Node? current = node.GetParent();
+        if (!ReferenceEquals(current, parent))
+        {
+            current?.RemoveChild(node);
+            parent.AddChild(node);
+        }
+
+        parent.MoveChild(node, index);
     }
 
     private void ApplyTheme()
@@ -516,6 +856,7 @@ public partial class MainScreen : Control
         bool analog = _themes.Style == ViewStyle.Analogica;
         _modern.Visible = !analog;
         _analogScroll.Visible = analog;
+        UpdatePrimaryVisibility();
         _viewToggle.IconKind = analog ? IconKind.Lista : IconKind.Dial;
         _viewToggle.TooltipText = analog ? "Ver la estética Moderna" : "Ver la estética Analógica Hi-Fi";
         if (_settingsView.Visible)
@@ -531,6 +872,7 @@ public partial class MainScreen : Control
     private void OnCatalogUpdated(in CatalogUpdatedEvent e)
     {
         _seenVersion = -1;
+        _modern.InvalidateCatalog();
         if (_settingsView.Visible)
         {
             _settingsView.Refresh();
@@ -585,7 +927,7 @@ public partial class MainScreen : Control
         finally
         {
             _syncing = false;
-            if (IsInsideTree())
+            if (IsInstanceValid(this) && IsInsideTree() && _started)
             {
                 _settingsView.SetSyncBusy(false);
                 _settingsView.Refresh();
@@ -593,24 +935,31 @@ public partial class MainScreen : Control
         }
     }
 
+    /// <summary>Márgenes de la zona segura (barra de estado, muesca, barra de gestos) en los cuatro lados.</summary>
     private void UpdateSafeArea()
     {
         Vector2 viewport = GetViewportRect().Size;
         Rect2I safe = DisplayServer.GetDisplaySafeArea();
         Vector2I window = DisplayServer.WindowGetSize();
+        float scaleX = window.X > 0 ? viewport.X / window.X : 1f;
         float scaleY = window.Y > 0 ? viewport.Y / window.Y : 1f;
+        int left = _wide ? 28 : 20;
+        int right = left;
         int top = 18;
         int bottom = 18;
         if (OperatingSystem.IsAndroid() && safe.Size.X > 0 && safe.Size.Y > 0)
         {
             top = Math.Max(top, (int)(safe.Position.Y * scaleY) + 6);
             bottom = Math.Max(bottom, (int)((window.Y - safe.End.Y) * scaleY) + 6);
+            left = Math.Max(left, (int)(safe.Position.X * scaleX) + 6);
+            right = Math.Max(right, (int)((window.X - safe.End.X) * scaleX) + 6);
         }
 
-        _safeArea.AddThemeConstantOverride("margin_left", 20);
-        _safeArea.AddThemeConstantOverride("margin_right", 20);
+        _safeArea.AddThemeConstantOverride("margin_left", left);
+        _safeArea.AddThemeConstantOverride("margin_right", right);
         _safeArea.AddThemeConstantOverride("margin_top", top);
         _safeArea.AddThemeConstantOverride("margin_bottom", bottom);
+        _settingsView.SetSafeMargins(left, top, right, bottom);
     }
 }
 #endif

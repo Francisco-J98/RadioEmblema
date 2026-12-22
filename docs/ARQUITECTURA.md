@@ -150,8 +150,8 @@ La lógica es la misma en todas las plataformas; solo cambian tres puntos de ext
 
 | Punto | Android | Windows | Linux / macOS |
 |-------|---------|---------|-------------------------------|
-| Decodificador (`AudioDecoderFactory`) | `MediaCodecDecoder` | `MediaFoundationDecoder` | Ninguno |
-| Salida de audio (`AudioOutputFactory`) | `AAudioOutput` (funciona con la pantalla apagada) | `GodotAudioOutput` | `GodotAudioOutput` |
+| Decodificador (`AudioDecoderFactory`) | `MediaCodecDecoder`; respaldo gestionado | `MediaFoundationDecoder`; respaldo gestionado | `ManagedMp3Decoder` (NLayer) y `ManagedAacDecoder` (SharpJaad) |
+| Salida de audio (`AudioOutputFactory`) | `AAudioOutput` (funciona con la pantalla apagada; reapertura con reintentos) | `GodotAudioOutput` (hilo propio de alimentación) | `GodotAudioOutput` |
 | Receptores USB (`IUsbReceiverProvider`) | `UsbReceiverProvider` con `AndroidUsbBridge` | No disponible (mensaje en la interfaz) | No disponible |
 
 ### Decodificador de Windows (`MediaFoundationDecoder`)

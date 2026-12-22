@@ -1,14 +1,15 @@
 # RadioEmblema
 
-Versión **1.0.7**. Manual para quien usa la app: [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md). Historial: [docs/CAMBIOS.md](docs/CAMBIOS.md).
+Versión **1.1.2**. Manual para quien usa la app: [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md). Historial: [docs/CAMBIOS.md](docs/CAMBIOS.md).
 
 Radio AM/FM de toda España (Península, Illes Balears, Canarias, Ceuta y Melilla) para **Android, Windows y Linux**, hecha con **Godot 4.8 .NET (C#)**. Funciona por Internet (streaming) y, en Android, también sin Internet con receptores USB OTG (RTL-SDR y sintonizadores FM USB).
 
 | Función | Android 8+ (32 y 64 bits) | Windows 10/11 | Linux x86_64 |
 |---------|---------|---------------|-------|
-| Radio por Internet (MP3, AAC, HLS) | Sí (MediaCodec) | Sí (Media Foundation) | No |
+| Radio por Internet (MP3, AAC, HLS) | Sí (MediaCodec) | Sí (Media Foundation) | Sí (decodificadores gestionados NLayer y SharpJaad) |
 | Radio por Internet en Ogg Vorbis/Opus | Sí | No (se prueba otro servidor de la emisora) | No |
 | Interfaz moderna y analógica, 4 temas, favoritas | Sí | Sí | Sí |
+| Diseño de dos columnas en horizontal y atajos de teclado | Sí (tableta, horizontal, teclado externo) | Sí | Sí |
 | Receptores USB (RTL-SDR, Si470x) | Sí | No | No |
 | Segundo plano y controles en pantalla de bloqueo | Sí | No aplica | No aplica |
 
@@ -39,12 +40,12 @@ Exportación en una orden, desde Windows o Linux: `scripts/exportar.ps1` o `scri
 dotnet build RadioEmblema.sln -c ExportRelease
 ```
 
-O abrir `project.godot` con Godot 4.8 .NET, pulsar *Compilar* y ejecutar (F5): la escena principal es `src/UI/Main.tscn`. En Windows suena la radio por Internet; en Linux/macOS el editor muestra la interfaz completa, pero no hay decodificador de audio del sistema. El modo USB necesita Android. Compila sin errores. La documentación XML es obligatoria en todo el código propio; `CS1591` queda como aviso porque los generadores de código de Godot emiten miembros sin documentar (todos los avisos están en código generado de los nodos de Godot: `GodotAudioOutput` y los plugins de editor).
+O abrir `project.godot` con Godot 4.8 .NET, pulsar *Compilar* y ejecutar (F5): la escena principal es `src/UI/Main.tscn`. La radio por Internet suena en Windows (Media Foundation) y en Linux/macOS (decodificadores gestionados). El modo USB necesita Android. Compila sin errores. La documentación XML es obligatoria en todo el código propio; `CS1591` queda como aviso porque los generadores de código de Godot emiten miembros sin documentar (todos los avisos están en código generado de los nodos de Godot: `GodotAudioOutput` y los plugins de editor).
 
 ## Pruebas
 
 ```bash
-cd tests/RadioEmblema.Tests && dotnet test -c Release     # 33 pruebas xUnit: Zero-GC, estrés, fuzzing, robustez
+cd tests/RadioEmblema.Tests && dotnet test -c Release     # 63 pruebas xUnit: Zero-GC, estrés, fuzzing, robustez
 cd tests/Verificacion && dotnet run -c Release          # 232 comprobaciones funcionales (fases 1–4)
 ```
 
@@ -101,4 +102,13 @@ RadioEmblema/
 | [GUIA_EXPORTACION.md](docs/GUIA_EXPORTACION.md) | Compilación | APK, AAB, Windows y Linux paso a paso, y solución de problemas |
 | [SEGURIDAD.md](docs/SEGURIDAD.md) | Desarrollo | Superficie de ataque, límites de red, almacenamiento y fallos críticos |
 | [PRUEBAS.md](docs/PRUEBAS.md) | Desarrollo | Pruebas xUnit, verificación funcional e interfaz |
-| [CAMBIOS.md](docs/CAMBIOS.md) | Todos | Historial de versiones 1.0.0 a 1.0.7 |
+| [CAMBIOS.md](docs/CAMBIOS.md) | Todos | Historial de versiones 1.0.0 a 1.1.2 |
+
+## Componentes de terceros
+
+| Componente | Uso | Licencia |
+|------------|-----|----------|
+| [NLayer](https://github.com/naudio/NLayer) 3.1.1 | Decodificador MP3/MP2 gestionado (Linux y respaldo) | MIT |
+| [SharpJaad.AAC](https://www.nuget.org/packages/SharpJaad.AAC) 0.2.1 | Decodificador AAC gestionado (Linux y respaldo) | MIT |
+
+Se descargan de NuGet al compilar (`dotnet restore`).

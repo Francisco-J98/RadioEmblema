@@ -48,9 +48,24 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
     /// <summary>Ancho de banda máximo al elegir variante HLS.</summary>
     public const long MaxHlsBandwidth = 256_000;
 
+    /// <summary>
+    /// Plazo para que una dirección entregue su primer audio. Si se agota, se pasa a la siguiente dirección de la
+    /// emisora en lugar de seguir esperando (servidores que aceptan la conexión y no envían nada útil).
+    /// </summary>
+    public static readonly TimeSpan FirstAudioTimeout = TimeSpan.FromSeconds(12);
+
+    /// <summary>Máximo de emisoras de las que se recuerda la última dirección que funcionó.</summary>
+    private const int MaxRememberedEndpoints = 256;
+
     private const int RingCapacity = 1 << 20;
     private const int PcmScratch = 16_384;
     private const int MaxRedirectDepth = 3;
+
+    /// <summary>Bytes comprimidos seguidos sin obtener audio a partir de los cuales se reinicia la conexión.</summary>
+    private const int DecoderStallBytes = 384 * 1024;
+
+    /// <summary>Claves AES de HLS recordadas como máximo (las emisiones con rotación de claves no deben crecer sin fin).</summary>
+    private const int MaxCachedKeys = 16;
 
     private readonly HttpClient _http;
     private readonly AudioDecoderFactory _decoderFactory;
@@ -64,8 +79,8 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
     private Task? _worker;
     private int _state;
     private int _sampleRate = 48_000;
-    private volatile bool _flushRequested;
     private volatile bool _starved;
+    private int _ringGuard;
     private bool _disposed;
 
     // Estado del trabajador (solo lo toca su hilo).
@@ -79,6 +94,10 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
     private long _bytesSinceReport;
     private readonly Stopwatch _reportClock = new();
     private int _underruns;
+    private long _bytesSincePcm;
+    private bool _playedSinceConnect;
+    private volatile bool _attemptGotAudio;
+    private readonly Dictionary<string, Uri> _lastGoodEndpoint = new(StringComparer.Ordinal);
     private string? _lastTitle;
 
     /// <summary>Crea la fuente.</summary>
@@ -124,20 +143,24 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         }
 
         await StopAsync(cancellationToken).ConfigureAwait(false);
+
+        // Si la orden se sustituyó mientras se detenía la emisora anterior, no se abre una conexión que nadie espera.
+        cancellationToken.ThrowIfCancellationRequested();
         lock (_lifecycle)
         {
             CurrentStation = station;
-            _cts = new CancellationTokenSource();
-            _flushRequested = true;
             _underruns = 0;
-            CancellationToken token = _cts.Token;
-            SetState(PlaybackState.Conectando);
+            StartWorkerLocked(station, previous: null);
             EventBus.Post(new StationChangedEvent(station, SourceKind.Internet));
-            _worker = Task.Run(() => RunAsync(station, token), CancellationToken.None);
         }
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// Siempre espera (como mucho 5 s) a que termine el trabajador, aunque <paramref name="cancellationToken"/> se
+    /// cancele: el separador de tramas, el decodificador y el búfer son de un único trabajador y dos a la vez los
+    /// corromperían (ocurría al pulsar «Siguiente» varias veces seguidas).
+    /// </remarks>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         Task? worker;
@@ -148,61 +171,66 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             _worker = null;
         }
 
-        if (worker is not null)
-        {
-            try
-            {
-                await worker.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-            }
-            catch (TimeoutException)
-            {
-                // El trabajador terminará solo al observar la cancelación.
-            }
-        }
-
+        await WaitForWorkerAsync(worker).ConfigureAwait(false);
         lock (_lifecycle)
         {
-            _cts?.Dispose();
-            _cts = null;
+            if (_worker is null)
+            {
+                _cts?.Dispose();
+                _cts = null;
+            }
         }
 
-        _flushRequested = true;
         SetState(PlaybackState.Detenido);
     }
 
-    /// <summary>Pausa: deja de entregar audio pero mantiene la conexión durante unos segundos (directo).</summary>
+    /// <summary>
+    /// Pausa: corta la conexión y deja de entregar audio. Una radio en directo no se puede retener: mantener la
+    /// conexión abierta en pausa solo gastaba datos y batería (el trabajador despertaba 50 veces por segundo).
+    /// </summary>
+    /// <remarks>Funciona también mientras se conecta o se almacena, no solo durante la reproducción.</remarks>
     public void Pause()
     {
-        if (State == PlaybackState.Reproduciendo)
+        lock (_lifecycle)
         {
+            if (_worker is null || State is PlaybackState.Detenido or PlaybackState.Error or PlaybackState.Pausado)
+            {
+                return;
+            }
+
+            _cts?.Cancel();
             SetState(PlaybackState.Pausado);
         }
     }
 
-    /// <summary>Reanuda tras <see cref="Pause"/>, descartando el audio acumulado para volver al directo.</summary>
+    /// <summary>Reanuda tras <see cref="Pause"/> volviendo a conectar con el directo de la misma emisora.</summary>
     public void Resume()
     {
-        if (State == PlaybackState.Pausado)
+        lock (_lifecycle)
         {
-            _flushRequested = true;
-            SetState(PlaybackState.Almacenando);
+            if (_disposed || State != PlaybackState.Pausado || CurrentStation is not { } station)
+            {
+                return;
+            }
+
+            Task? previous = _worker;
+            _cts?.Dispose();
+            StartWorkerLocked(station, previous);
         }
     }
 
     /// <inheritdoc />
     public int ReadSamples(Span<float> destination)
     {
-        if (_flushRequested)
+        // Exclusión con el vaciado del búfer que hace el trabajador (FlushRing). Nunca bloquea al hilo de audio: si el
+        // trabajador está vaciando (nanosegundos), este bloque sale en silencio.
+        if (Interlocked.CompareExchange(ref _ringGuard, 1, 0) != 0)
         {
-            _ring.Clear();
-            _flushRequested = false;
             return 0;
         }
 
         int n = _ring.Read(destination[..(destination.Length & ~1)]);
+        Volatile.Write(ref _ringGuard, 0);
         if (n < destination.Length && State == PlaybackState.Reproduciendo)
         {
             _starved = true;
@@ -225,22 +253,103 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         _decoder = null;
     }
 
+    /// <summary>Arranca un trabajador nuevo. Debe llamarse con <see cref="_lifecycle"/> tomado.</summary>
+    /// <param name="station">Emisora.</param>
+    /// <param name="previous">Trabajador anterior ya cancelado (pausa), al que se espera antes de empezar.</param>
+    private void StartWorkerLocked(Station station, Task? previous)
+    {
+        _cts = new CancellationTokenSource();
+        CancellationToken token = _cts.Token;
+        SetState(PlaybackState.Conectando);
+        _worker = Task.Run(
+            async () =>
+            {
+                await WaitForWorkerAsync(previous).ConfigureAwait(false);
+                await RunAsync(station, token).ConfigureAwait(false);
+            },
+            CancellationToken.None);
+    }
+
+    private static async Task WaitForWorkerAsync(Task? worker)
+    {
+        if (worker is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await worker.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            // Decodificador o red atascados: el trabajador terminará solo al observar la cancelación.
+            AppLog.Warning("El trabajador de streaming tardó más de 5 s en detenerse.");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("El trabajador de streaming terminó con un error inesperado.", ex);
+        }
+    }
+
+    /// <summary>
+    /// Vacía el búfer de audio desde el trabajador (cambio de emisora, de frecuencia de muestreo o reconexión).
+    /// </summary>
+    /// <remarks>
+    /// <see cref="RingBuffer{T}.Clear"/> es una operación del lado lector; el testigo <see cref="_ringGuard"/> garantiza
+    /// que el hilo de audio no esté leyendo a la vez. La espera activa dura lo que una copia de bloque.
+    /// </remarks>
+    private void FlushRing()
+    {
+        var spin = default(SpinWait);
+        while (Interlocked.CompareExchange(ref _ringGuard, 1, 0) != 0)
+        {
+            spin.SpinOnce();
+        }
+
+        _ring.Clear();
+        _starved = false;
+        Volatile.Write(ref _ringGuard, 0);
+    }
+
     private async Task RunAsync(Station station, CancellationToken ct)
     {
         BackoffPolicy backoff = BackoffPolicy.Streaming;
         _reportClock.Restart();
         bool reportedError = false;
+        if (ct.IsCancellationRequested)
+        {
+            return;
+        }
+
+        // Audio de la emisora anterior (o de antes de la pausa): fuera antes de contar el prealmacenamiento.
+        FlushRing();
+        _bytesSincePcm = 0;
+        _playedSinceConnect = false;
+        if (_keyCache.Count > MaxCachedKeys)
+        {
+            _keyCache.Clear();
+        }
+
         while (!ct.IsCancellationRequested)
         {
             Exception? lastError = null;
             bool onlyUnsupported = true;
-            foreach (StreamEndpoint endpoint in station.Streams)
+            // Se empieza por la dirección que funcionó la última vez; las demás quedan de reserva en su orden.
+            int count = station.Streams.Length;
+            int first = PreferredEndpointIndex(station);
+            for (int k = 0; k < count; k++)
             {
+                StreamEndpoint endpoint = station.Streams[(first + k) % count];
+                using var attempt = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                _attemptGotAudio = false;
+                Task watchdog = WatchFirstAudioAsync(attempt);
                 try
                 {
-                    await PlayUriAsync(endpoint.Url, endpoint.Codec, 0, ct).ConfigureAwait(false);
-                    backoff.Reset();
-                    reportedError = false;
+                    await PlayUriAsync(endpoint.Url, endpoint.Codec, 0, attempt.Token).ConfigureAwait(false);
+
+                    // El servidor cerró sin error. Las esperas solo se reinician si llegó a sonar (más abajo): un
+                    // servidor que acepta y cierra al instante no debe provocar reconexiones cada medio segundo.
                     onlyUnsupported = false;
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -248,17 +357,50 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
                     ResetPipeline();
                     return;
                 }
+                catch (OperationCanceledException) when (attempt.IsCancellationRequested && !_attemptGotAudio)
+                {
+                    lastError = new TimeoutException($"El servidor no envió audio en {FirstAudioTimeout.TotalSeconds:0} s.");
+                    onlyUnsupported = false;
+                    AppLog.Warning($"Sin audio de {endpoint.Url.Host} en {FirstAudioTimeout.TotalSeconds:0} s; se prueba la siguiente dirección.");
+                }
                 catch (RadioEmblemaException ex) when (ex.Code == ErrorCode.FormatoNoSoportado)
                 {
                     lastError = ex;
+                    AppLog.Warning($"Formato no soportado en {endpoint.Url.Host}: {ex.Message}");
                 }
                 catch (Exception ex) when (IsTransient(ex))
                 {
                     lastError = ex;
                     onlyUnsupported = false;
+                    AppLog.Warning($"Fallo con {endpoint.Url.Host}: {DescribeCause(ex)}", ex);
+                }
+                catch (Exception ex)
+                {
+                    // Fallo no previsto (p. ej. dentro de un decodificador): antes mataba al trabajador en silencio y
+                    // la emisora se quedaba «conectando» para siempre. Se registra y se reintenta como un corte.
+                    AppLog.Error("Error inesperado en la reproducción por Internet.", ex);
+                    lastError = ex;
+                    onlyUnsupported = false;
+                }
+                finally
+                {
+                    attempt.Cancel();
+                    await watchdog.ConfigureAwait(false);
+                    if (_attemptGotAudio)
+                    {
+                        RememberEndpoint(station, endpoint.Url);
+                    }
                 }
 
                 ResetPipeline();
+                if (_playedSinceConnect)
+                {
+                    // Llegó a sonar: el siguiente corte empieza de nuevo con esperas cortas y vuelve a avisar.
+                    _playedSinceConnect = false;
+                    backoff.Reset();
+                    reportedError = false;
+                }
+
                 if (ct.IsCancellationRequested)
                 {
                     return;
@@ -267,7 +409,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
 
             if (lastError is not null && onlyUnsupported)
             {
-                SetState(PlaybackState.Error);
+                SetState(PlaybackState.Error, ct);
                 EventBus.Post(new ErrorRaisedEvent(ErrorCode.FormatoNoSoportado, lastError.Message, lastError));
                 return;
             }
@@ -275,10 +417,10 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             if (lastError is not null && !reportedError)
             {
                 reportedError = true;
-                EventBus.Post(new ErrorRaisedEvent(ErrorCode.RedNoDisponible, $"Sin conexión con «{station.Name}». Reintentando…", lastError));
+                EventBus.Post(new ErrorRaisedEvent(ErrorCode.RedNoDisponible, $"Sin conexión con «{station.Name}». {DescribeCause(lastError)} Reintentando…", lastError));
             }
 
-            SetState(PlaybackState.Reconectando);
+            SetState(PlaybackState.Reconectando, ct);
             try
             {
                 await Task.Delay(backoff.NextDelay(), ct).ConfigureAwait(false);
@@ -289,6 +431,71 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             }
         }
     }
+
+    /// <summary>Vigila que la dirección en curso entregue audio dentro de <see cref="FirstAudioTimeout"/>.</summary>
+    /// <param name="attempt">Cancelación del intento; se cancela si vence el plazo sin audio.</param>
+    private async Task WatchFirstAudioAsync(CancellationTokenSource attempt)
+    {
+        try
+        {
+            await Task.Delay(FirstAudioTimeout, attempt.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (!_attemptGotAudio)
+        {
+            try
+            {
+                attempt.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // El intento terminó justo al vencer el plazo.
+            }
+        }
+    }
+
+    private int PreferredEndpointIndex(Station station)
+    {
+        if (_lastGoodEndpoint.TryGetValue(station.Id, out Uri? good))
+        {
+            for (int i = 0; i < station.Streams.Length; i++)
+            {
+                if (station.Streams[i].Url == good)
+                {
+                    return i;
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    private void RememberEndpoint(Station station, Uri url)
+    {
+        if (_lastGoodEndpoint.Count >= MaxRememberedEndpoints && !_lastGoodEndpoint.ContainsKey(station.Id))
+        {
+            _lastGoodEndpoint.Clear();
+        }
+
+        _lastGoodEndpoint[station.Id] = url;
+    }
+
+    /// <summary>Resume en una frase el motivo de un fallo de conexión, para el aviso en pantalla.</summary>
+    /// <param name="error">Último error del intento.</param>
+    /// <returns>Frase en español terminada en punto.</returns>
+    private static string DescribeCause(Exception error) => error switch
+    {
+        HttpRequestException { StatusCode: { } status } => $"El servidor respondió {(int)status}.",
+        HttpRequestException => "No se pudo conectar con el servidor.",
+        StreamConnectionException or TimeoutException or InvalidDataException or RadioEmblemaException => error.Message,
+        OperationCanceledException => "El servidor no respondió a tiempo.",
+        IOException => "La conexión se cortó.",
+        _ => "Fallo inesperado.",
+    };
 
     private static bool IsTransient(Exception ex) =>
         ex is HttpRequestException or IOException or TimeoutException or OperationCanceledException
@@ -384,7 +591,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         byte[] buffer = new byte[16 * 1024];
         using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         bool sniffed = codec != StreamCodec.Desconocido;
-        SetState(PlaybackState.Almacenando);
+        SetState(PlaybackState.Almacenando, ct);
         while (true)
         {
             readCts.CancelAfter(ReadTimeout);
@@ -400,6 +607,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             }
 
             _bytesSinceReport += n;
+            _bytesSincePcm += n;
             int audio = icy.Filter(buffer.AsSpan(0, n));
             if (icy.TitleChanged)
             {
@@ -418,6 +626,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             }
 
             await FeedAsync(buffer.AsMemory(0, audio), codec, ct).ConfigureAwait(false);
+            ThrowIfDecoderStalled();
             ReportProgress();
         }
     }
@@ -432,13 +641,25 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         }
 
         var demuxer = new MpegTsDemuxer();
+        FragmentedMp4Reader? fragments = null;
+        Uri? loadedMap = null;
         long next = -1;
-        SetState(PlaybackState.Almacenando);
+        SetState(PlaybackState.Almacenando, ct);
         while (true)
         {
-            if (playlist.UsesFragmentedMp4 || playlist.UsesUnsupportedEncryption)
+            if (playlist.UsesUnsupportedEncryption)
             {
-                throw new RadioEmblemaException(ErrorCode.FormatoNoSoportado, "Esta emisión HLS usa un formato (fMP4 o SAMPLE-AES) no soportado.");
+                throw new RadioEmblemaException(ErrorCode.FormatoNoSoportado, "Esta emisión HLS está cifrada (SAMPLE-AES) y no se puede reproducir.");
+            }
+
+            if (playlist.InitializationUri is { } map && map != loadedMap)
+            {
+                // MP4 fragmentado: la cabecera con el códec va en un recurso aparte (EXT-X-MAP).
+                using var mapCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                mapCts.CancelAfter(ReadTimeout);
+                byte[] init = await HttpLimits.GetBytesAsync(_http, map, HttpLimits.MaxSegmentBytes, mapCts.Token).ConfigureAwait(false);
+                fragments = FragmentedMp4Reader.Open(init);
+                loadedMap = map;
             }
 
             List<HlsSegment> segments = playlist.Segments;
@@ -459,7 +680,17 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
                     await WaitForRoomAsync(segment.Duration, ct).ConfigureAwait(false);
                     byte[] data = await DownloadSegmentAsync(segment, ct).ConfigureAwait(false);
                     _bytesSinceReport += data.Length;
-                    await FeedSegmentAsync(data, demuxer, ct).ConfigureAwait(false);
+                    _bytesSincePcm += data.Length;
+                    if (fragments is not null)
+                    {
+                        await FeedFragmentAsync(data, fragments, ct).ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        await FeedSegmentAsync(data, demuxer, ct).ConfigureAwait(false);
+                    }
+
+                    ThrowIfDecoderStalled();
                     next = segment.Sequence + 1;
                     ReportProgress();
                 }
@@ -513,6 +744,27 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         using Aes aes = Aes.Create();
         aes.Key = key;
         return aes.DecryptCbc(data, segment.KeyIv ?? HlsPlaylist.IvFromSequence(segment.Sequence), PaddingMode.PKCS7);
+    }
+
+    /// <summary>Extrae el audio de un segmento MP4 fragmentado y lo decodifica. Usa un búfer del pool.</summary>
+    private async Task FeedFragmentAsync(byte[] data, FragmentedMp4Reader fragments, CancellationToken ct)
+    {
+        int needed = fragments.MeasureOutput(data);
+        if (needed <= 0)
+        {
+            return;
+        }
+
+        byte[] elementary = System.Buffers.ArrayPool<byte>.Shared.Rent(needed);
+        try
+        {
+            int written = fragments.Extract(data, elementary);
+            await FeedAsync(elementary.AsMemory(0, written), fragments.Codec, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(elementary);
+        }
     }
 
     private async Task FeedSegmentAsync(byte[] data, MpegTsDemuxer demuxer, CancellationToken ct)
@@ -677,21 +929,21 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             if (format.IsValid && format.SampleRate != SampleRate)
             {
                 Volatile.Write(ref _sampleRate, format.SampleRate);
-                _flushRequested = true;
+                FlushRing();
             }
 
             int frames = format.Channels == 1 ? n : n / 2;
             while (_ring.AvailableToWrite < frames * 2)
             {
                 // Contrapresión: el búfer está lleno (ráfaga inicial o descarga HLS rápida).
-                UpdateBufferingState();
+                UpdateBufferingState(ct);
                 await Task.Delay(20, ct).ConfigureAwait(false);
             }
 
             WritePcm(n);
         }
 
-        UpdateBufferingState();
+        UpdateBufferingState(ct);
     }
 
     private void WritePcm(int samples)
@@ -701,6 +953,8 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             return;
         }
 
+        _bytesSincePcm = 0;
+        _attemptGotAudio = true;
         PcmFormat format = _decoder?.OutputFormat ?? default;
         if (format.Channels == 1)
         {
@@ -718,7 +972,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         }
     }
 
-    private void UpdateBufferingState()
+    private void UpdateBufferingState(CancellationToken ct)
     {
         PlaybackState state = State;
         int prebuffer = (int)(PrebufferSeconds * SampleRate * 2);
@@ -726,7 +980,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         {
             _starved = false;
             _underruns++;
-            SetState(PlaybackState.Almacenando);
+            SetState(PlaybackState.Almacenando, ct);
             return;
         }
 
@@ -734,7 +988,8 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
             && _ring.AvailableToRead >= Math.Min(prebuffer, RingCapacity / 2))
         {
             _starved = false;
-            SetState(PlaybackState.Reproduciendo);
+            _playedSinceConnect = true;
+            SetState(PlaybackState.Reproduciendo, ct);
         }
     }
 
@@ -757,7 +1012,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         int needed = (int)(Math.Max(1, segmentSeconds) * SampleRate * 2 * 1.2);
         while (_ring.AvailableToWrite < Math.Min(needed, RingCapacity / 2))
         {
-            UpdateBufferingState();
+            UpdateBufferingState(ct);
             await Task.Delay(100, ct).ConfigureAwait(false);
         }
     }
@@ -792,6 +1047,34 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         _decoder?.Dispose();
         _decoder = null;
         _decoderRate = 0;
+    }
+
+    /// <summary>
+    /// Cambio de estado pedido por un trabajador: se ignora si ese trabajador ya está cancelado (pausa, parada o
+    /// cambio de emisora), para que no pise el estado que fijó la orden que lo canceló.
+    /// </summary>
+    private void SetState(PlaybackState next, CancellationToken workerToken)
+    {
+        lock (_lifecycle)
+        {
+            if (!workerToken.IsCancellationRequested)
+            {
+                SetState(next);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Detecta un decodificador atascado: llegan datos pero no sale audio (p. ej. MediaCodec en estado de error o un
+    /// servidor que responde con una página web). Se trata como un corte para reconstruir la cadena.
+    /// </summary>
+    private void ThrowIfDecoderStalled()
+    {
+        if (_bytesSincePcm > DecoderStallBytes)
+        {
+            _bytesSincePcm = 0;
+            throw new InvalidDataException("Se reciben datos pero el decodificador no produce audio.");
+        }
     }
 
     private void SetState(PlaybackState next)

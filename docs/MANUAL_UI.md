@@ -73,6 +73,19 @@ Main.tscn ─ MainScreen (Godot)
 
 El botón de la cabecera (icono de dial o de lista) cambia de estética al momento. La elección se guarda.
 
+## 2 bis. Diseño adaptable (1.1.0)
+
+`MainScreen.UpdateLayout` elige el diseño cada vez que cambia el tamaño de la ventana:
+
+| Diseño | Condición | Referencia lógica | Estructura |
+|--------|-----------|-------------------|------------|
+| Estrecho | ancho/alto < 1,3 | 720 × 1600 (el alto baja hasta 1200 en ventanas casi cuadradas) | Una columna: cabecera, vista y botonera |
+| Ancho | ancho/alto ≥ 1,3 | 1500 × 1000 | Columna izquierda de 700 px (cabecera, «sonando ahora» o pantalla analógica, volumen, botonera) y, a la derecha, lista o dial |
+
+No hay nodos duplicados: `ModernView.Primary`, `AnalogDialView.Primary` y la botonera se cambian de contenedor (`MoveTo`). El estado de la interfaz se sigue leyendo de `RadioController.Version`; los vúmetros usan `MeterVersion` para repintarse sin refrescar el resto.
+
+Componentes nuevos: `VolumeBar` (silencio + deslizador dibujado a mano), `IconButton.Busy` (arco giratorio) y `StationListView` con columnas, resaltado, barra arrastrable y navegación por teclado (`HandleNavigationKey`). Los atajos están en `MainScreen._UnhandledKeyInput`, así que no interfieren con el buscador.
+
 ## 3. Botonera dedicada (`UI/Components/ControlDeck`)
 
 Son 8 botones de al menos 104 px de alto, visibles en las dos estéticas:

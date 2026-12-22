@@ -18,6 +18,8 @@ public partial class IconButton : Button
     private string _caption = string.Empty;
     private bool _active;
     private bool _round;
+    private bool _busy;
+    private float _spin;
 
     /// <summary>Crea el botón.</summary>
     public IconButton()
@@ -26,6 +28,8 @@ public partial class IconButton : Button
         Flat = true;
         CustomMinimumSize = new Vector2(96, 96);
         MouseFilter = MouseFilterEnum.Stop;
+        MouseDefaultCursorShape = CursorShape.PointingHand;
+        SetProcess(false);
     }
 
     /// <summary>Crea el botón con icono y rótulo.</summary>
@@ -93,6 +97,24 @@ public partial class IconButton : Button
         }
     }
 
+    /// <summary>
+    /// Actividad en curso (conectando, cargando): dibuja un arco giratorio alrededor del botón. Solo consume
+    /// fotogramas mientras está activo.
+    /// </summary>
+    public bool Busy
+    {
+        get => _busy;
+        set
+        {
+            if (_busy != value)
+            {
+                _busy = value;
+                SetProcess(value);
+                QueueRedraw();
+            }
+        }
+    }
+
     /// <summary>Color del icono cuando no está activo; <c>null</c> para el color de texto.</summary>
     public Color? IconColor { get; set; }
 
@@ -103,6 +125,13 @@ public partial class IconButton : Button
         {
             QueueRedraw();
         }
+    }
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        _spin = Mathf.PosMod(_spin + ((float)delta * 5.5f), Mathf.Tau);
+        QueueRedraw();
     }
 
     /// <inheritdoc />
@@ -124,6 +153,10 @@ public partial class IconButton : Button
 
             DrawCircle(size / 2f, radius, fill, true, -1, true);
             fg = UiTheme.ToGodot(t.OnAccent);
+            if (_busy)
+            {
+                DrawArc(size / 2f, radius - 7f, _spin, _spin + 4.4f, 28, fg with { A = 0.85f }, 4f, true);
+            }
         }
         else
         {

@@ -9,7 +9,7 @@ Esta guía lleva desde un equipo vacío (Windows o Linux) hasta un APK instalabl
 | Android (pruebas) | `build/android/RadioEmblema-debug.apk` | Todo: Internet, USB OTG (RTL-SDR, Si470x), segundo plano, pantalla de bloqueo |
 | Android (Google Play) | `build/android/RadioEmblema.aab` | Igual, firmado con tu clave de publicación |
 | Windows 10/11 x64 | `build/windows/RadioEmblema.exe` + `RadioEmblema.pck` + `data_RadioEmblema_windows_x86_64/` | Radio por Internet (MP3 y AAC), interfaz completa, 4 temas, 2 estéticas y favoritas. El modo USB es exclusivo de Android |
-| Linux x86_64 | `build/linux/RadioEmblema.x86_64` + `RadioEmblema.pck` + `data_RadioEmblema_linuxbsd_x86_64/` | Interfaz completa, temas y favoritas. **Sin audio por Internet**: Linux no trae un decodificador MP3/AAC común a todas las distribuciones |
+| Linux x86_64 | `build/linux/RadioEmblema.x86_64` + `RadioEmblema.pck` + `data_RadioEmblema_linuxbsd_x86_64/` | Radio por Internet (MP3 y AAC, con decodificadores gestionados incluidos en la app), interfaz completa, temas y favoritas |
 
 ### Atajo: scripts de exportación
 
@@ -217,5 +217,7 @@ Ejecutado en Linux con Godot 4.8 .NET, OpenJDK 21 y Android SDK 36 / build-tools
 - AAB de publicación: 43 MB, firmado con un almacén de pruebas (`jar verified`), con el código C# incluido.
 - Linux: exportado y ejecutado; arranca hasta el primer fotograma sin errores.
 - Windows: `RadioEmblema.exe` (105 MB con el runtime de .NET en `data_…`) con icono y versión incrustados. El decodificador Media Foundation compila y está cubierto por pruebas de selección de plataforma, pero **no se ha podido ejecutar en un Windows real** desde el entorno de compilación (Linux): conviene probar la reproducción en un equipo con Windows antes de distribuirlo.
+
+**Versión 1.1.0:** revisión de estabilidad, rendimiento e interfaz; 49/49 pruebas xUnit y 232/232 comprobaciones; APK, Windows y Linux exportados sin errores. Linux ejecutado con el diseño estrecho y el ancho. Windows y Android no se han ejecutado en un equipo real.
 
 **Versión 1.0.7:** corrige el error `0x80004002` de Windows 11 Home (ver [CAMBIOS.md](CAMBIOS.md)). 33/33 pruebas xUnit y exportación a Windows sin errores.

@@ -4,7 +4,7 @@ Hay dos baterías de pruebas, y las dos compilan las fuentes de `src/` sin el s�
 
 | Carpeta | Tipo | Qué cubre | Ejecución |
 |---------|------|-----------|-----------|
-| `tests/RadioEmblema.Tests/` | xUnit (33 pruebas) | Zero-GC, concurrencia y estrés, fuzzing, registro y fallos críticos, límites HTTP, decodificador por plataforma | `dotnet test -c Release` |
+| `tests/RadioEmblema.Tests/` | xUnit (63 pruebas) | Zero-GC, concurrencia y estrés, fuzzing, registro y fallos críticos, límites HTTP, decodificador por plataforma | `dotnet test -c Release` |
 | `tests/Verificacion/` | Consola (232 comprobaciones) | Verificación funcional de las fases 1 a 4: frecuencias, geografía, catálogo, DSP FM/AM/RDS sobre señales sintéticas, streaming, protocolo USB, controladores RTL-SDR/Si470x simulados, presentador y temas | `dotnet run -c Release` |
 
 Las dos necesitan el .NET SDK 10 y se ejecutan desde su carpeta. `tests/` lleva un `.gdignore`, así que Godot no la importa, y el `.csproj` principal la excluye de la compilación del juego.
@@ -55,8 +55,26 @@ Miden `GC.GetAllocatedBytesForCurrentThread()` tras calentar el código, para qu
 - Apartar las preferencias funciona.
 - Límites HTTP, con `Content-Length` declarado y sin declarar.
 - `AudioSpecificConfig` de AAC para Media Foundation, y el rechazo de frecuencias no estándar.
-- Selección del decodificador según la plataforma.
+- Selección del decodificador según la plataforma (Media Foundation fuera de Windows lanza `FormatoNoSoportado`; Linux usa los gestionados).
 - Formato español (coma decimal y fechas) sin datos de cultura del sistema, y comprobación de que ningún archivo pide una cultura concreta: con `InvariantGlobalization` eso tumbaba el arranque de las versiones exportadas (corregido en 1.0.4).
+
+### Decodificadores gestionados: `DecodificadoresTests`
+
+- MP3 (44,1 kHz estéreo y 22,05 kHz mono), MP2 y AAC-LC reales (tonos de 440 Hz y 880 Hz en `tests/RadioEmblema.Tests/Media/`): se comprueban frecuencia de muestreo, canales, duración y amplitud.
+- Entrada corrupta: se descarta sin excepción y, si persiste, se lanza `FormatoNoSoportado`.
+
+### Streaming de extremo a extremo: `StreamingIntegracionTests` (`Categoria=Estres`)
+
+Un servidor HTTP local hace de emisora y `InternetRadioSource` se conecta a él de verdad:
+
+- MP3, AAC y HLS (lista + segmentos MPEG-TS, y lista + segmentos MP4 fragmentados) suenan con el tono esperado.
+- Primera dirección inservible (404, servidor mudo o datos basura): suena por la de reserva y la siguiente vez empieza por la que funcionó.
+- Pausa y reanudación; pausa mientras aún conecta (no debe sonar después).
+- Cambios rápidos de emisora: suena la última y no queda ningún hilo anterior vivo.
+- Caída del servidor a mitad de emisión: reconexión automática.
+- Servidor que envía datos que no son audio: reconexión, no espera infinita.
+
+Las pruebas de pausa al conectar, servidor sin audio y cambios rápidos fallan con el código de la 1.0.7.
 
 ## 2. Verificación funcional
 
@@ -86,7 +104,7 @@ Para repetirlas, abre el proyecto en el editor y ejecuta (F5). En el móvil, sig
 
 | Batería | Resultado |
 |---------|-----------|
-| xUnit | **33/33 superadas** (≈ 15 s) |
+| xUnit | **63/63 superadas** (≈ 40 s) |
 | Verificación funcional | **232/232 superadas** |
 | Compilación del juego (`dotnet build`, Debug y ExportRelease) | 0 errores; los únicos avisos son `CS1591` en código generado por Godot |
 | Exportación | APK de depuración, AAB firmado y `.exe` de Windows generados sin errores (ver la guía de exportación) |

@@ -120,16 +120,15 @@ public sealed class RobustezTests
     }
 
     [Fact]
-    public void Decodificador_PlataformaSinSoporte_LanzaFormatoNoSoportado()
+    public void Decodificador_MediaFoundationFueraDeWindows_LanzaFormatoNoSoportado()
     {
-        if (PlatformAudioDecoders.IsSupported)
+        if (OperatingSystem.IsWindows())
         {
-            return; // En Android o Windows hay decodificador real.
+            return; // En Windows hay decodificador real.
         }
 
-        var ex = Assert.Throws<RadioEmblemaException>(() => PlatformAudioDecoders.Create(StreamCodec.Mp3, 44_100, 2, default, default, 0));
+        var ex = Assert.Throws<RadioEmblemaException>(() => MediaFoundationDecoder.Create(StreamCodec.Aac, 44_100, 2, default, default, 0));
         Assert.Equal(ErrorCode.FormatoNoSoportado, ex.Code);
-        Assert.Throws<RadioEmblemaException>(() => MediaFoundationDecoder.Create(StreamCodec.Aac, 44_100, 2, default, default, 0));
     }
 
     [Theory]

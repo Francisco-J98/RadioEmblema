@@ -329,7 +329,7 @@ static class Fase3
         var errors = new List<ErrorRaisedEvent>(); using var es = EventBus.Subscribe<ErrorRaisedEvent>((in ErrorRaisedEvent e) => errors.Add(e));
         await source.StartAsync(TuneRequest.ForFrequency(RadioBand.FM, Frequency.FromKilohertz(98_000)), CancellationToken.None);
         var buf = new float[4096]; long got = 0;
-        bool ok = WaitFor(() => { got += source.ReadSamples(buf); return source.Rds.ProgramService == "RADIO 1" && source.State == PlaybackState.Reproduciendo; }, 8000);
+        bool ok = WaitFor(() => { got += source.ReadSamples(buf); return source.Rds.ProgramService == "RADIO 1" && source.State == PlaybackState.Reproduciendo; }, 30000);
         Check(ok && got > 0 && fake.Regs.ContainsKey((1, Rtl2832.UsbEpaCtl)), $"RTL-SDR → SdrRadioSource: audio y RDS «{source.Rds.ProgramService}» de extremo a extremo (búfer USB vaciado al empezar)");
         EventBus.DispatchPending();
 

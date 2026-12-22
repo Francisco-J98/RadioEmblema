@@ -17,4 +17,8 @@
   <ItemGroup>
     <Compile Include="../../src/**/*.cs" LinkBase="src" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLayer" Version="3.1.1" />
+    <PackageReference Include="SharpJaad.AAC" Version="0.2.1" />
+  </ItemGroup>
 </Project>
