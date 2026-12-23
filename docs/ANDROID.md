@@ -1,4 +1,4 @@
-# Integración nativa Android (Fase 3)
+# Integración nativa Android
 
 Este documento describe el plugin Android de RadioEmblema, el canal de control entre Kotlin y C#, los controladores USB (RTL-SDR y Si470x) y la reproducción en segundo plano.
 
@@ -22,8 +22,8 @@ Este documento describe el plugin Android de RadioEmblema, el canal de control e
 
 **Por qué no basta con JNI.** Con la pantalla apagada, Android detiene el bucle principal de Godot (`_Process` deja de llamarse). Por eso, todo lo que tiene que seguir sonando funciona fuera de ese bucle:
 
-- **Audio de salida:** AAudio, en su propio hilo de callback (Fase 2).
-- **Decodificación por Internet:** MediaCodec por P/Invoke, en hilos propios (Fase 2).
+- **Audio de salida:** AAudio, en su propio hilo de callback. Si el dispositivo de salida cambia, se reabre con hasta 5 intentos (de 50 ms a 3 s).
+- **Decodificación por Internet:** MediaCodec por P/Invoke, en hilos propios. Si el códec del sistema no puede abrir MP3 o AAC, o acepta las tramas sin devolver sonido (1.1.3), se usa el decodificador en C#.
 - **Lectura USB:** URB asíncronos de `usbdevfs` en un hilo propio, sobre el descriptor que entrega `UsbManager`.
 - **Control desde la pantalla de bloqueo:** un socket Unix abstracto entre el servicio Kotlin y C#. Los comandos llegan al `EventBus` en el hilo del puente, sin esperar a `DispatchPending`.
 
@@ -100,7 +100,14 @@ Proyecto Gradle independiente con AGP 8.13.2, Kotlin 2.1.21, `compileSdk`/`targe
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Servicio de reproducción |
 | `FOREGROUND_SERVICE_MICROPHONE`, `RECORD_AUDIO` | Captura del audio de sintonizadores USB (Si470x) |
 | `POST_NOTIFICATIONS` | Controles en la notificación (Android 13+) |
+| `MODIFY_AUDIO_SETTINGS` | Ajustes de audio (lo añade el preset de exportación, no el plugin) |
 | `android.hardware.usb.host` (no obligatorio) | USB OTG |
+
+### Orientación y botón «Atrás»
+
+- La app gira con el sensor (`window/handheld/orientation=6`, que en el APK queda como `screenOrientation=fullUser`: respeta el bloqueo de giro del sistema) desde la 1.1.3. En horizontal usa el diseño de dos columnas. Ver el diseño adaptable en [MANUAL_UI.md](MANUAL_UI.md).
+- «Atrás» no cierra la app (`config/quit_on_go_back=false`): `MainScreen` cierra Ajustes o limpia el buscador.
+- Al descartar la app de recientes se cierra la radio (`onTaskRemoved`).
 
 ### Integración con Godot
 
@@ -109,7 +116,7 @@ Proyecto Gradle independiente con AGP 8.13.2, Kotlin 2.1.21, `compileSdk`/`targe
 - añade `bin/RadioEmblema-{debug,release}.aar` y sus dependencias Maven (Media3 1.11.1, `media` 1.8.0, `core-ktx` 1.17.0);
 - inyecta en la actividad el `intent-filter` `USB_DEVICE_ATTACHED` con el filtro de dispositivos, de modo que al enchufar un receptor se ofrece abrir RadioEmblema.
 
-Activa el plugin en *Proyecto → Ajustes del proyecto → Plugins* (ya viene activado en `project.godot`) y usa la plantilla de compilación Gradle (*Proyecto → Instalar plantilla de compilación Android*).
+Activa el plugin en *Proyecto → Configuración del proyecto → Plugins* (ya viene activado en `project.godot`) y usa la plantilla de compilación Gradle (*Proyecto → Instalar plantilla de compilación Android*).
 
 ### Recompilar el AAR
 
@@ -160,9 +167,9 @@ Cubre los Si4701/Si4702/Si4703, como las radios USB de Silicon Labs, ADS Instant
 3. El hilo de lectura recibe `HardwareDisconnectedException`. La fuente pasa a `Error` y se publica `ErrorCode.DispositivoDesconectado` (y `HardwareConnectionEvent.Desconectado`).
 4. A los 3 s Kotlin cierra el descriptor. `Dispose` ya no toca el dispositivo.
 
-## 5. Pruebas de la Fase 3
+## 5. Pruebas
 
-La verificación (`dotnet run -c Release` en el proyecto de verificación) ejecuta 52 comprobaciones nuevas, todas superadas. En total hay 164, de las fases 1 a 3.
+La verificación (`dotnet run -c Release` en el proyecto de verificación) dedica a esta parte 52 de sus 234 comprobaciones. Todas pasan en la 1.1.3.
 
 - **EventBus:** observadores en el hilo que publica, sin duplicados y Zero-GC.
 - **`usbdevfs`:** códigos `ioctl` y tamaño de `usbdevfs_urb` comparados con los de los encabezados del kernel.
@@ -182,4 +189,6 @@ La verificación (`dotnet run -c Release` en el proyecto de verificación) ejecu
 
 En Kotlin: `BridgeProtocolTest` (5/5) y `lintRelease` sin errores. Queda un único aviso, que recomienda `core-ktx` 1.18+; esa versión exige `compileSdk` 37 y AGP 9, que Godot 4.8 aún no usa.
 
-Las pruebas con receptores físicos y teléfono real forman parte de la Fase 5 (guía de pruebas en dispositivo).
+El plugin Kotlin no ha cambiado desde la 1.0.7.
+
+La radio por Internet la ha probado el usuario en teléfonos reales (ver [CAMBIOS.md](CAMBIOS.md)). **No consta ninguna prueba con receptores USB físicos**: RTL-SDR y Si470x solo se han probado simulados. La lista de comprobación en dispositivo está en [GUIA_EXPORTACION.md](GUIA_EXPORTACION.md) §4.4.

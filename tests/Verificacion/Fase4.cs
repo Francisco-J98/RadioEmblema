@@ -202,7 +202,7 @@ static class Fase4
         int n2 = UiText.FrequencyDigits(RadioBand.AM, Frequency.FromKilohertz(1_179), b); string am = new(b[..n2]);
         Check(fm == "105,4" && am == "1179" && Alloc(() => { Span<char> x = stackalloc char[8]; UiText.FrequencyDigits(RadioBand.FM, Frequency.FromKilohertz(98_000), x); }) == 0,
             "Textos: cifras del dial («105,4», «1179») sin asignaciones");
-        var repo = Repo(); repo.TryGetById("cadena-ser", out Station? ser); repo.TryGetById("onda-madrid", out Station? om);
+        var repo = Repo(); repo.TryGetById("cadena-ser", out Station? ser); repo.TryGetById("radio-maria-espana", out Station? om);
         Check(UiText.Subtitle(ser!, Province.Madrid) == "PRISA Radio · Nacional · 105,4 MHz" && UiText.Subtitle(om!, Province.Madrid).EndsWith("· Solo antena"),
             $"Textos: subtítulo de fila «{UiText.Subtitle(ser!, Province.Madrid)}»");
     }
@@ -257,7 +257,7 @@ static class Fase4
         Station S(string id) { repo.TryGetById(id, out Station? s); return s!; }
         double now = 100;
 
-        Check(r.DialMarks.Length == 18 && Enumerable.Range(1, r.DialMarks.Length - 1).All(i => r.DialMarks[i - 1].Frequency <= r.DialMarks[i].Frequency),
+        Check(r.DialMarks.Length == 21 && Enumerable.Range(1, r.DialMarks.Length - 1).All(i => r.DialMarks[i - 1].Frequency <= r.DialMarks[i].Frequency),
             $"Presentador: {r.DialMarks.Length} marcas FM de Madrid en el dial, ordenadas");
         r.PlayStation(S("cadena-ser"));
         Check(WaitFor(() => net.Last == "cadena-ser" && r.State == PlaybackState.Reproduciendo) && ReferenceEquals(engine.Source, net) && r.IsPowered
@@ -299,31 +299,31 @@ static class Fase4
 
         // Dial y sintonía fina.
         r.Update(now);
-        r.TuneTo(Frequency.FromKilohertz(100_700), immediate: false);
+        r.TuneTo(Frequency.FromKilohertz(106_300), immediate: false);
         r.Update(now + 0.3);
         bool waited = net.Last != "cope" || r.Station!.Id != "cope";
         r.Update(now + 0.7);
-        Check(waited && WaitFor(() => net.Last == "cope" && r.Station?.Id == "cope"), "Dial: arrastrar a 100,7 → espera a que se detenga y sintoniza COPE");
+        Check(waited && WaitFor(() => net.Last == "cope" && r.Station?.Id == "cope"), "Dial: arrastrar a 106,3 → espera a que se detenga y sintoniza COPE");
         now += 1;
         r.FineTune(+1);
-        Check(r.Frequency == Frequency.FromKilohertz(100_800), "Sintonía fina: +100 kHz en FM");
+        Check(r.Frequency == Frequency.FromKilohertz(106_400), "Sintonía fina: +100 kHz en FM");
         r.Update(now); r.Update(now + 1);
-        Check(WaitFor(() => !r.IsPowered && r.Station is null && r.StatusText!.StartsWith("Sin emisora conocida en 100,8 MHz")), "Dial: frecuencia sin emisora conocida → se apaga y lo indica");
+        Check(WaitFor(() => !r.IsPowered && r.Station is null && r.StatusText!.StartsWith("Sin emisora conocida en 106,4 MHz")), "Dial: frecuencia sin emisora conocida → se apaga y lo indica");
         now += 2;
         r.Scan(+1);
         r.Update(now);
-        Check(WaitFor(() => net.Last == "rock-fm" && r.Frequency == Frequency.FromKilohertz(101_700)), "Escaneo (Internet): salta a la siguiente emisora del dial (101,7 Rock FM; Onda Madrid 101,3 queda detrás)");
+        Check(WaitFor(() => net.Last == "melodia-fm" && r.Frequency == Frequency.FromKilohertz(106_800)), "Escaneo (Internet): salta a la siguiente emisora del dial (106,8 Melodía FM)");
         now += 1;
-        r.TuneTo(Frequency.FromKilohertz(101_300), immediate: true);
+        r.TuneTo(Frequency.FromKilohertz(96_900), immediate: true);
         r.Update(now);
-        Check(WaitFor(() => r.StatusText?.Contains("no emite por Internet") == true) && net.Last == "rock-fm", "Dial: emisora solo de antena (Onda Madrid) → aviso en vez de fallo");
+        Check(WaitFor(() => r.StatusText?.Contains("no emite por Internet") == true) && net.Last == "melodia-fm", "Dial: emisora solo de antena (Radio María, 96,9) → aviso en vez de fallo");
         now += 1;
-        r.TuneTo(Frequency.FromKilohertz(105_400), immediate: false);
+        r.TuneTo(Frequency.FromKilohertz(106_800), immediate: false);
         r.Scan(+1); r.Update(now);
         Check(WaitFor(() => net.Last == "rne-radio-nacional" && r.Frequency == Frequency.FromKilohertz(88_200)), "Escaneo (Internet): al final de la banda da la vuelta (88,2 RNE)");
         now += 1;
         r.ToggleBand();
-        Check(r.Band == RadioBand.AM && r.Frequency == FrequencyBand.AM.DefaultFrequency && r.DialMarks.Length == 2, "Banda: AM con sus marcas (585 RNE, 810 SER)");
+        Check(r.Band == RadioBand.AM && r.Frequency == FrequencyBand.AM.DefaultFrequency && r.DialMarks.Length == 4, "Banda: AM con sus marcas (585 RNE, 810 SER, 954 Onda Cero, 999 COPE)");
         r.ToggleBand();
         Check(r.Band == RadioBand.FM && r.Frequency == Frequency.FromKilohertz(88_200), "Banda: volver a FM recupera la última frecuencia");
 
@@ -385,8 +385,8 @@ static class Fase4
         r.Scan(+1);
         Check(WaitFor(() => !r.IsScanning && r.Frequency == Frequency.FromKilohertz(98_600)) && usb.Si.SeekUp, "USB: escaneo por hardware (búsqueda del chip) hasta la siguiente emisora");
         r.PlayStation(S("cope"));
-        Check(WaitFor(() => (usb.Si.R[3] & 0x3FF) == 132 && r.Station?.Id == "cope") && usb.Opens == 1, "USB: tocar COPE en la lista sintoniza su frecuencia local (100,7) sin reabrir el receptor");
-        r.PlayStation(S("radio-maria-espana"));
+        Check(WaitFor(() => (usb.Si.R[3] & 0x3FF) == 188 && r.Station?.Id == "cope") && usb.Opens == 1, "USB: tocar COPE en la lista sintoniza su frecuencia local (106,3) sin reabrir el receptor");
+        r.PlayStation(S("canal-sur-radio"));
         Check(r.StatusIsError && r.StatusText!.Contains("no tiene frecuencia conocida") && r.Station?.Id == "cope", "USB: emisora sin frecuencia en la provincia → aviso");
         r.SetBand(RadioBand.AM);
         Check(r.Band == RadioBand.FM && r.StatusText!.Contains("no sintoniza AM"), "USB: el Si470x no admite AM → aviso y sigue en FM");

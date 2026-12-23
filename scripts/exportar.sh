@@ -19,6 +19,9 @@ DESTINOS=("$@")
 
 cd "$RAIZ"
 echo "» Compilando C#…"
+# La configuración Debug es la que carga el editor: sin ella no arranca el complemento de exportación de
+# addons/radioemblema y el APK saldría sin el servicio de reproducción ni el puente USB.
+dotnet build RadioEmblema.sln -c Debug -v quiet -nologo
 dotnet build RadioEmblema.sln -c ExportRelease -v quiet -nologo
 echo "» Importando recursos…"
 "$GODOT" --headless --editor --quit >/dev/null 2>&1 || true

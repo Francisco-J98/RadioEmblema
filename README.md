@@ -1,19 +1,42 @@
 # RadioEmblema
 
-Versión **1.1.2**. Manual para quien usa la app: [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md). Historial: [docs/CAMBIOS.md](docs/CAMBIOS.md).
+Versión **1.1.3**. Manual para quien usa la app: [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md). Historial: [docs/CAMBIOS.md](docs/CAMBIOS.md).
 
 Radio AM/FM de toda España (Península, Illes Balears, Canarias, Ceuta y Melilla) para **Android, Windows y Linux**, hecha con **Godot 4.8 .NET (C#)**. Funciona por Internet (streaming) y, en Android, también sin Internet con receptores USB OTG (RTL-SDR y sintonizadores FM USB).
 
+![RadioEmblema en escritorio](docs/capturas/10_escritorio_moderna_oscuro.png)
+
+| Moderna · Oscuro | Analógica · Claro | Analógica · Noche OLED | Moderna · Personalizado |
+|---|---|---|---|
+| ![](docs/capturas/01_moderna_oscuro.png) | ![](docs/capturas/04_analogica_claro.png) | ![](docs/capturas/05_analogica_noche_oled_am.png) | ![](docs/capturas/09_moderna_personalizado.png) |
+
+*Capturas de la 1.1.3 en Linux con un audio de prueba local. Hay más en [docs/capturas/](docs/capturas/).*
+
 | Función | Android 8+ (32 y 64 bits) | Windows 10/11 | Linux x86_64 |
 |---------|---------|---------------|-------|
-| Radio por Internet (MP3, AAC, HLS) | Sí (MediaCodec) | Sí (Media Foundation) | Sí (decodificadores gestionados NLayer y SharpJaad) |
+| Radio por Internet (MP3, AAC, HLS con TS o fMP4) | Sí (MediaCodec; respaldo en C#) | Sí (Media Foundation; respaldo en C#) | Sí (decodificadores gestionados NLayer y SharpJaad) |
 | Radio por Internet en Ogg Vorbis/Opus | Sí | No (se prueba otro servidor de la emisora) | No |
 | Interfaz moderna y analógica, 4 temas, favoritas | Sí | Sí | Sí |
-| Diseño de dos columnas en horizontal y atajos de teclado | Sí (tableta, horizontal, teclado externo) | Sí | Sí |
+| Diseño de dos columnas en ventanas apaisadas | Sí, al girar el móvil o la tableta | Sí | Sí |
+| Atajos de teclado | Con teclado externo | Sí | Sí |
 | Receptores USB (RTL-SDR, Si470x) | Sí | No | No |
 | Segundo plano y controles en pantalla de bloqueo | Sí | No aplica | No aplica |
 
 ## Estado
+
+Las cinco fases están entregadas y la versión actual es la 1.1.3 (código Android 12). Novedades de la 1.1.3:
+
+- **Android en horizontal:** la app gira con el móvil y pasa al diseño de dos columnas.
+- **Buscador por lugar:** el campo de búsqueda encuentra emisoras por ciudad, provincia o comunidad autónoma, además de por nombre y cadena.
+- **Frecuencias locales:** 378 frecuencias de 18 ciudades (antes 28, solo de Madrid y Barcelona).
+- **Onda Madrid:** dirección oficial integrada, y cambio automático al decodificador en C# cuando el del sistema recibe datos sin dar sonido.
+
+Limitaciones conocidas:
+
+- **Onda Madrid en Android y Windows:** la corrección está comprobada en Linux con la emisión real. En el móvil y en Windows falta la confirmación del usuario, porque el fallo dependía del decodificador de cada sistema.
+- **Catálogo integrado:** 72 emisoras, 37 con dirección de Internet. Las demás dependen de la sincronización con Radio-Browser.
+- **Frecuencias locales:** 18 provincias tienen marcas en el dial (las de las ciudades de la tabla de [CATALOGO_EMISORAS.md](docs/CATALOGO_EMISORAS.md)). En las otras 34 el dial sigue sin marcas.
+- **Ogg Vorbis/Opus** no suena en Windows ni en Linux.
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
@@ -45,8 +68,8 @@ O abrir `project.godot` con Godot 4.8 .NET, pulsar *Compilar* y ejecutar (F5): l
 ## Pruebas
 
 ```bash
-cd tests/RadioEmblema.Tests && dotnet test -c Release     # 63 pruebas xUnit: Zero-GC, estrés, fuzzing, robustez
-cd tests/Verificacion && dotnet run -c Release          # 232 comprobaciones funcionales (fases 1–4)
+cd tests/RadioEmblema.Tests && dotnet test -c Release     # 91 pruebas xUnit: Zero-GC, estrés, fuzzing, robustez, streaming
+cd tests/Verificacion && dotnet run -c Release          # 234 comprobaciones funcionales (fases 1–4)
 ```
 
 Detalle en [docs/PRUEBAS.md](docs/PRUEBAS.md). Seguridad y fallos críticos: [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
@@ -57,7 +80,7 @@ Detalle en [docs/PRUEBAS.md](docs/PRUEBAS.md). Seguridad y fallos críticos: [do
 RadioEmblema/
 ├── project.godot, export_presets.cfg (Android, Windows y Linux), RadioEmblema.csproj, RadioEmblema.sln
 ├── docs/                 Arquitectura, DSP, Android, interfaz (con capturas), catálogo,
-│                         guía de exportación, seguridad y pruebas
+│                         guía de exportación, seguridad, pruebas, manual de usuario y cambios
 ├── tests/                RadioEmblema.Tests (xUnit) y Verificacion (consola)
 ├── scripts/              exportar.sh (Linux/macOS) y exportar.ps1 (Windows)
 ├── android/radioemblema-plugin/  Plugin nativo Kotlin (USB OTG, servicio en primer plano, MediaSession)
@@ -76,8 +99,9 @@ RadioEmblema/
     │                     SpanishFormat (formato español sin ICU)
     ├── Core/Events/      EventBus sin asignaciones y eventos de la radio
     ├── Audio/Engine/     AudioEngine (mezcla, volumen, remuestreo), salidas AAudio y Godot
-    ├── Audio/Streaming/  InternetRadioSource (HTTP/ICY/HLS), separadores MP3/AAC/Ogg/TS,
-    │                     decodificadores MediaCodec (Android) y Media Foundation (Windows),
+    ├── Audio/Streaming/  InternetRadioSource (HTTP/ICY/HLS), separadores MP3/AAC/Ogg/TS/fMP4,
+    │                     decodificadores MediaCodec (Android), Media Foundation (Windows)
+    │                     y en C# (Linux y respaldo),
     │                     sincronización con Radio-Browser
     ├── Audio/DSP/        Demoduladores FM (WFM/NFM estéreo) y AM, decodificador RDS, SdrRadioSource
     ├── Hardware/         AndroidUsbBridge (canal de control), Android/ (protocolo y plugin),
@@ -85,7 +109,7 @@ RadioEmblema/
     ├── UI/Presentation/  RadioController (presentador sin Godot), textos de interfaz
     ├── UI/ThemeEngine/   ThemeService, colores derivados, corrección de contraste, Theme de Godot
     ├── UI/Views/         ModernView, AnalogDialView, Settings · UI/Main.tscn + MainScreen
-    ├── UI/Components/    Botonera, dial, pantalla, vúmetro, lista, editor de colores, iconos
+    ├── UI/Components/    Botonera, dial, pantalla, vúmetro, volumen, lista, editor de colores, iconos
     └── Data/             SpainStationsRepo, catálogo, SettingsManager (preferencias), FavoritesStore
 ```
 
@@ -93,16 +117,16 @@ RadioEmblema/
 
 | Documento | Para quién | Contenido |
 |-----------|------------|-----------|
-| [MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) | Usuario | Instalación, uso, favoritas, ajustes, USB, solución de problemas y registro |
-| [ARQUITECTURA.md](docs/ARQUITECTURA.md) | Desarrollo | Capas, componentes por fase, plataformas y decodificador de Windows |
-| [MANUAL_UI.md](docs/MANUAL_UI.md) | Desarrollo | Interfaz dual, botonera, favoritas y motor de temas (con capturas) |
+| [MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) | Usuario | Instalación, uso, favoritas, ajustes, teclado, USB, solución de problemas y registro |
+| [ARQUITECTURA.md](docs/ARQUITECTURA.md) | Desarrollo | Capas, componentes por fase, cambios de la 1.1.x, plataformas y decodificadores |
+| [MANUAL_UI.md](docs/MANUAL_UI.md) | Desarrollo | Interfaz dual, diseño adaptable, botonera, favoritas y motor de temas (con capturas) |
 | [MANUAL_DSP.md](docs/MANUAL_DSP.md) | Desarrollo | Demodulación FM/AM, RDS y medida de señal |
 | [ANDROID.md](docs/ANDROID.md) | Desarrollo | Plugin Kotlin, canal de control, USB OTG y servicio en primer plano |
-| [CATALOGO_EMISORAS.md](docs/CATALOGO_EMISORAS.md) | Desarrollo | Esquema y contenido del catálogo de emisoras |
+| [CATALOGO_EMISORAS.md](docs/CATALOGO_EMISORAS.md) | Desarrollo | Contenido, direcciones, sincronización, caché y esquema del catálogo |
 | [GUIA_EXPORTACION.md](docs/GUIA_EXPORTACION.md) | Compilación | APK, AAB, Windows y Linux paso a paso, y solución de problemas |
 | [SEGURIDAD.md](docs/SEGURIDAD.md) | Desarrollo | Superficie de ataque, límites de red, almacenamiento y fallos críticos |
 | [PRUEBAS.md](docs/PRUEBAS.md) | Desarrollo | Pruebas xUnit, verificación funcional e interfaz |
-| [CAMBIOS.md](docs/CAMBIOS.md) | Todos | Historial de versiones 1.0.0 a 1.1.2 |
+| [CAMBIOS.md](docs/CAMBIOS.md) | Todos | Historial de versiones 1.0.0 a 1.1.3 |
 
 ## Componentes de terceros
 

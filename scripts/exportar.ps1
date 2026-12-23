@@ -32,6 +32,9 @@ function Exportar([string]$preset, [string]$modo, [string]$ruta, [string[]]$extr
 Push-Location $Raiz
 try {
   Write-Host '» Compilando C#…'
+  # La configuración Debug es la que carga el editor: sin ella no arranca el complemento de exportación
+  # y el APK saldría sin el servicio de reproducción ni el puente USB.
+  dotnet build RadioEmblema.sln -c Debug -v quiet -nologo
   dotnet build RadioEmblema.sln -c ExportRelease -v quiet -nologo
   if ($LASTEXITCODE -ne 0) { throw 'La compilación de C# falló.' }
   Write-Host '» Importando recursos…'

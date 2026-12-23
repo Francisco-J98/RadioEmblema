@@ -1,6 +1,6 @@
 # Manual DSP de RadioEmblema
 
-Este documento describe la cadena de procesado de señal de `src/Audio/DSP`. Todo el código es C# puro, sin bibliotecas nativas, y no asigna memoria por bloque: los búferes se dimensionan en el constructor (máximo `DspConstants.MaxIqBlock` = 65 536 muestras IQ por llamada).
+Este documento describe la cadena de procesado de señal de `src/Audio/DSP`, que solo se usa en modo USB con receptores SDR (los Si470x demodulan por hardware). No ha cambiado en la 1.1.x. Todo el código es C# puro, sin bibliotecas nativas, y no asigna memoria por bloque: los búferes se dimensionan en el constructor (máximo `DspConstants.MaxIqBlock` = 65 536 muestras IQ por llamada).
 
 ## Frecuencias de muestreo
 
@@ -31,7 +31,7 @@ El `AudioEngine` remuestrea los 47 500 Hz a la frecuencia de la salida (48 kHz h
 
 ## AM (`AmDemodulator`)
 
-FIR complejo /6 y luego /4 con corte de 4,5 kHz (canal de 9 kHz, rejilla europea), detector de envolvente `|x|`, control automático de ganancia que normaliza por el nivel de portadora (constante de tiempo de 0,5 s), bloqueo de continua y paso bajo de 4,5 kHz. En onda media el RTL-SDR trabaja en muestreo directo (rama Q), lo configura el controlador de la Fase 3.
+FIR complejo /6 y luego /4 con corte de 4,5 kHz (canal de 9 kHz, rejilla europea), detector de envolvente `|x|`, control automático de ganancia que normaliza por el nivel de portadora (constante de tiempo de 0,5 s), bloqueo de continua y paso bajo de 4,5 kHz. En onda media el RTL-SDR trabaja en muestreo directo (rama Q), lo configura `RtlSdrDriver`.
 
 ## RDS (`RdsDecoder`)
 
@@ -49,12 +49,14 @@ FIR complejo /6 y luego /4 con corte de 4,5 kHz (canal de 9 kHz, rejilla europea
 
 ## Comprobaciones
 
-La verificación genera IQ sintético con un transmisor FM completo (piloto, L−R, RDS con PS, RT y PI) y comprueba:
+`tests/Verificacion` genera IQ sintético con un transmisor FM completo (piloto, L−R, RDS con PS, RT y PI) y comprueba:
 
 - el enganche estéreo;
 - la separación L 39 dB / R 29 dB;
 - la decodificación RDS exacta;
 - la recuperación AM de un tono de 1 kHz 56 dB por encima de los armónicos;
 - cero bytes asignados por bloque.
+
+Todo ello con señal sintética: no consta ninguna prueba con un receptor físico.
 
 Ver [ARQUITECTURA.md](ARQUITECTURA.md).

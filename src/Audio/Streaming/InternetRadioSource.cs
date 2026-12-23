@@ -64,6 +64,12 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
     /// <summary>Bytes comprimidos seguidos sin obtener audio a partir de los cuales se reinicia la conexión.</summary>
     private const int DecoderStallBytes = 384 * 1024;
 
+    /// <summary>
+    /// Tramas válidas seguidas (≈ 6 s de audio) que un decodificador del sistema puede aceptar sin devolver sonido antes
+    /// de darlo por mudo. Su latencia real es de unas pocas tramas, así que el margen es amplio.
+    /// </summary>
+    private const int SystemDecoderStallFrames = 256;
+
     /// <summary>Claves AES de HLS recordadas como máximo (las emisiones con rotación de claves no deben crecer sin fin).</summary>
     private const int MaxCachedKeys = 16;
 
@@ -95,6 +101,15 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
     private readonly Stopwatch _reportClock = new();
     private int _underruns;
     private long _bytesSincePcm;
+
+    /// <summary>Tramas entregadas al decodificador desde la última muestra de audio que devolvió.</summary>
+    private int _framesSincePcm;
+
+    /// <summary>Códecs (bit = valor de <see cref="StreamCodec"/>) para los que ya solo se usa el decodificador en C#.</summary>
+    private int _managedCodecs;
+
+    /// <summary>El último corte fue un decodificador del sistema mudo: se repite la misma dirección con el de C#.</summary>
+    private bool _retryWithManagedDecoder;
     private bool _playedSinceConnect;
     private volatile bool _attemptGotAudio;
     private readonly Dictionary<string, Uri> _lastGoodEndpoint = new(StringComparer.Ordinal);
@@ -361,6 +376,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
                 {
                     lastError = new TimeoutException($"El servidor no envió audio en {FirstAudioTimeout.TotalSeconds:0} s.");
                     onlyUnsupported = false;
+                    PreferManagedDecoderIfMute(minimumFrames: 32);
                     AppLog.Warning($"Sin audio de {endpoint.Url.Host} en {FirstAudioTimeout.TotalSeconds:0} s; se prueba la siguiente dirección.");
                 }
                 catch (RadioEmblemaException ex) when (ex.Code == ErrorCode.FormatoNoSoportado)
@@ -404,6 +420,15 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
                 if (ct.IsCancellationRequested)
                 {
                     return;
+                }
+
+                if (_retryWithManagedDecoder)
+                {
+                    // El decodificador del sistema aceptó los datos sin devolver audio: la misma dirección se
+                    // reintenta enseguida con el decodificador en C#, sin pasar por las esperas de reconexión.
+                    _retryWithManagedDecoder = false;
+                    lastError = null;
+                    k--;
                 }
             }
 
@@ -912,6 +937,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         }
 
         _ptsUs += 20_000;
+        _framesSincePcm++;
     }
 
     private async Task DrainPcmAsync(CancellationToken ct)
@@ -954,6 +980,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         }
 
         _bytesSincePcm = 0;
+        _framesSincePcm = 0;
         _attemptGotAudio = true;
         PcmFormat format = _decoder?.OutputFormat ?? default;
         if (format.Channels == 1)
@@ -1001,7 +1028,9 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         }
 
         _decoder?.Dispose();
-        _decoder = _decoderFactory(codec, sampleRate, channels, csd0, csd1, preSkip);
+        _decoder = (_managedCodecs & (1 << (int)codec)) != 0
+            ? ManagedAudioDecoders.Create(codec, sampleRate, channels)
+            : _decoderFactory(codec, sampleRate, channels, csd0, csd1, preSkip);
         _decoderCodec = codec;
         _decoderRate = sampleRate;
         _decoderChannels = channels;
@@ -1047,6 +1076,7 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
         _decoder?.Dispose();
         _decoder = null;
         _decoderRate = 0;
+        _framesSincePcm = 0;
     }
 
     /// <summary>
@@ -1070,11 +1100,39 @@ public sealed class InternetRadioSource : IBufferedRadioSource, IPausableRadioSo
     /// </summary>
     private void ThrowIfDecoderStalled()
     {
-        if (_bytesSincePcm > DecoderStallBytes)
+        bool systemDecoderMute = _framesSincePcm > SystemDecoderStallFrames && IsSystemDecoder;
+        if (_bytesSincePcm > DecoderStallBytes || systemDecoderMute)
         {
             _bytesSincePcm = 0;
+            PreferManagedDecoderIfMute(minimumFrames: 1);
             throw new InvalidDataException("Se reciben datos pero el decodificador no produce audio.");
         }
+    }
+
+    /// <summary>Indica si el decodificador en uso es el del sistema (MediaCodec, Media Foundation o uno inyectado).</summary>
+    private bool IsSystemDecoder => _decoder is not null and not (ManagedMp3Decoder or ManagedAacDecoder);
+
+    /// <summary>
+    /// Si el decodificador del sistema ha recibido tramas válidas sin devolver audio, hace que este códec se
+    /// decodifique en C# desde ahora y pide repetir la misma dirección.
+    /// </summary>
+    /// <param name="minimumFrames">Tramas entregadas sin audio a partir de las cuales se considera mudo.</param>
+    /// <remarks>
+    /// MediaCodec y Media Foundation aceptan algunas emisiones (p. ej. AAC de 48 kHz en HLS con MP4 fragmentado)
+    /// sin producir sonido ni dar error. El decodificador en C# no depende del dispositivo. La decisión dura lo que
+    /// la fuente, es decir, hasta cerrar la aplicación. Solo lo llama el trabajador.
+    /// </remarks>
+    private void PreferManagedDecoderIfMute(int minimumFrames)
+    {
+        if (!IsSystemDecoder || _framesSincePcm < minimumFrames || !ManagedAudioDecoders.Supports(_decoderCodec)
+            || (_managedCodecs & (1 << (int)_decoderCodec)) != 0)
+        {
+            return;
+        }
+
+        _managedCodecs |= 1 << (int)_decoderCodec;
+        _retryWithManagedDecoder = true;
+        AppLog.Warning($"El decodificador del sistema no produce audio con {_decoderCodec} tras {_framesSincePcm} tramas; se cambia al decodificador en C#.");
     }
 
     private void SetState(PlaybackState next)

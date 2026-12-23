@@ -326,7 +326,7 @@ static class Fase2
         Check(changed == 4 && cs!.HasInternetStream && cs.Scope == CoverageScope.Autonomico && repo.Count == 75, $"Fusión: 3 nuevas + Canal Sur adopta flujo remoto conservando su clasificación ({changed})");
         var gz = StationCatalogWriter.SerializeCompressed(repo.All.ToArray(), "prueba");
         var back = StationCatalogParser.Parse(gz);
-        Check(back.Stations.Length == repo.Count && back.Warnings.IsEmpty && back.Stations.First(s => s.Id == "cadena-ser").Frequencies.Length == 3, $"Caché: ida y vuelta {back.Stations.Length} emisoras, {gz.Length / 1024} KiB comprimidos, sin avisos");
+        Check(back.Stations.Length == repo.Count && back.Warnings.IsEmpty && back.Stations.First(s => s.Id == "cadena-ser").Frequencies.Length == repo.All.ToArray().First(s => s.Id == "cadena-ser").Frequencies.Length, $"Caché: ida y vuelta {back.Stations.Length} emisoras, {gz.Length / 1024} KiB comprimidos, sin avisos");
         Span<int> res = stackalloc int[200]; int sinUbicar = repo.Filter(new StationQuery(province: Province.Soria), res);
         Check(repo.Search("sin estado", StationQuery.All, res) == 1, "Emisora sin ubicar encontrable por búsqueda");
         EventBus.DispatchPending();

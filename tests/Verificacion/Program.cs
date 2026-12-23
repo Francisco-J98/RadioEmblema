@@ -122,6 +122,8 @@ ns = repo.Search("RÀDIO galega", StationQuery.All, res); Check(ns >= 1 && repo[
 var q = new StationQuery(province: Province.Madrid, requireInternetStream: true);
 var resArr = new int[256]; Check(Alloc(() => { repo.Filter(in q, resArr); repo.Search("cadena", in q, resArr); }) == 0, "Filtro y búsqueda Zero-GC");
 Check(repo.TryGetById("cadena-ser", out var ser) && ser!.TryGetFrequency(Province.Madrid, RadioBand.AM, out var serAm) && serAm == Frequency.FromKilohertz(810), "Frecuencia OM SER Madrid");
+ns = repo.Search("sevilla", StationQuery.All, res); bool sevillaSur = false; for (int i = 0; i < ns; i++) { sevillaSur |= repo[res[i]].Id == "canal-sur-radio"; } Check(sevillaSur, $"Búsqueda por ciudad «sevilla»: {ns} emisoras, incluida Canal Sur Radio");
+Span<DialMark> marcas = stackalloc DialMark[128]; int nMarcas = repo.CollectDialMarks(RadioBand.FM, Province.Sevilla, marcas); Check(nMarcas >= 10, $"Dial de FM en Sevilla: {nMarcas} marcas");
 Check(repo.FindByFrequency(RadioBand.FM, Frequency.FromKilohertz(102_750), Province.Barcelona, 50_000)?.Id == "catalunya-radio", "Identificar emisora por frecuencia");
 // Validación de datos malos
 var bad = System.Text.Encoding.UTF8.GetBytes("{\"esquema\":1,\"emisoras\":[{\"id\":\"OK-no\",\"nombre\":\"x\",\"ambito\":\"nacional\"},{\"id\":\"buena\",\"nombre\":\"Buena\",\"ambito\":\"provincial\",\"provincias\":[\"99\"]},{\"id\":\"valida\",\"nombre\":\"Válida\",\"ambito\":\"local\",\"provincias\":[\"51\"],\"frecuencias\":[{\"banda\":\"FM\",\"khz\":120000,\"provincia\":\"51\"}],\"streams\":[{\"url\":\"ftp://x\"}]}]}");

@@ -235,9 +235,11 @@ public sealed class SpainStationsRepo : IStationRepository
 
     /// <inheritdoc />
     /// <remarks>
-    /// Coste O(4·n·m) en el peor caso (n emisoras, m longitud de clave): se hacen hasta cuatro pasadas, una por
-    /// nivel de relevancia (exacta, prefijo, inicio de palabra, interna), para devolver los resultados ordenados
-    /// por relevancia y alfabéticamente dentro de cada nivel sin asignar memoria ni ordenar.
+    /// Coste O(5·n·m) en el peor caso (n emisoras, m longitud de clave): se hacen hasta cuatro pasadas, una por
+    /// nivel de relevancia sobre nombre y cadena (exacta, prefijo, inicio de palabra, interna), y una quinta sobre
+    /// <see cref="Station.PlaceKey"/> (ciudad, provincia o comunidad) con las emisoras que no coincidieron por
+    /// nombre. Así los resultados salen ordenados por relevancia y alfabéticamente dentro de cada nivel sin asignar
+    /// memoria ni ordenar.
     /// </remarks>
     public int Search(ReadOnlySpan<char> text, in StationQuery query, Span<int> results)
     {
@@ -260,6 +262,19 @@ public sealed class SpainStationsRepo : IStationRepository
                 {
                     results[written++] = i;
                 }
+            }
+        }
+
+        // Pasada geográfica: emisoras que no coinciden por nombre ni cadena pero sí por ciudad, provincia o comunidad
+        // (inicio de palabra como mínimo, para que «leon» no encuentre lugares que solo lo contienen dentro).
+        for (int i = 0; i < stations.Length && written < results.Length; i++)
+        {
+            Station s = stations[i];
+            if (Matches(s, in query) && s.PlaceKey.Length > 0
+                && TextNormalizer.MatchScore(s.SearchKey, needle) < 0
+                && TextNormalizer.MatchScore(s.PlaceKey, needle) >= 1)
+            {
+                results[written++] = i;
             }
         }
 

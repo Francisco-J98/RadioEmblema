@@ -1,6 +1,6 @@
 {
   "esquema": 1,
-  "version": "2026.12.22.2",
+  "version": "2026.12.23.1",
   "descripcion": "Catálogo base embebido de emisoras de España (RadioEmblema). Frecuencias en kHz. Las URL de flujo se refrescan con la sincronización de Radio-Browser.",
   "emisoras": [
     {
@@ -31,6 +31,48 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 104800,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 90100,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 88300,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "AM",
+          "khz": 738,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 92200,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 100400,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 87600,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 88200,
           "provincia": "28",
           "localidad": "Madrid"
@@ -42,10 +84,70 @@
           "localidad": "Madrid"
         },
         {
-          "banda": "AM",
-          "khz": 738,
-          "provincia": "08",
-          "localidad": "Barcelona"
+          "banda": "FM",
+          "khz": 106600,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 101700,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 89400,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 92800,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 90100,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 92300,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 91200,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 89800,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 97300,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 100700,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 94500,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -77,9 +179,111 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 88600,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 87900,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 93000,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 97500,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 91600,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 90000,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 96500,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 98100,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 98200,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 92200,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 95100,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 92100,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 96200,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 93700,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 106600,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 93100,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 90600,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 90900,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -111,9 +315,111 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 97100,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 92300,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 98600,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 98600,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 94500,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 92100,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 93200,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 99800,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 96000,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 90300,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 98500,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 97400,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 90000,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 98800,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 95100,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 92200,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 99200,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 96300,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -144,9 +450,111 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 103600,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 104500,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 99000,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 99800,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 95800,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 93300,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 90300,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 88000,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 92100,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 99600,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 88600,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 96000,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 88800,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 90000,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 88200,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 95100,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 96300,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 100000,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -200,6 +608,66 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 91700,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "AM",
+          "khz": 1008,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 103200,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "AM",
+          "khz": 1080,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 96900,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "AM",
+          "khz": 666,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 93500,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "AM",
+          "khz": 1575,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 95600,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "AM",
+          "khz": 1044,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 105400,
           "provincia": "28",
           "localidad": "Madrid"
@@ -212,9 +680,117 @@
         },
         {
           "banda": "FM",
-          "khz": 96900,
-          "provincia": "08",
-          "localidad": "Barcelona"
+          "khz": 100300,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "AM",
+          "khz": 1260,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 100900,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "AM",
+          "khz": 1026,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 106000,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 100600,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "AM",
+          "khz": 1026,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 101100,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "AM",
+          "khz": 1179,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 103200,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "AM",
+          "khz": 792,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 100400,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "AM",
+          "khz": 1179,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 106700,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "AM",
+          "khz": 1044,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 93200,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "AM",
+          "khz": 990,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 93500,
+          "provincia": "50",
+          "localidad": "Zaragoza"
+        },
+        {
+          "banda": "AM",
+          "khz": 873,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -239,9 +815,111 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 91000,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 94100,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 93900,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 96600,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 91000,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 97200,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 93900,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 102800,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 91300,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 97500,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 94400,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 99400,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 93200,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 97100,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 94200,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 90900,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 89500,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 95300,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -263,7 +941,98 @@
           "kbps": 64
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 90000,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 102300,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 90500,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 97600,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 88500,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 88000,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 88900,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 105400,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 101200,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 100100,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 94800,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 96100,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 98100,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 98800,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 90500,
+          "provincia": "50",
+          "localidad": "Zaragoza"
+        }
+      ]
     },
     {
       "id": "los40-urban",
@@ -284,7 +1053,32 @@
           "kbps": 64
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 104200,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 98900,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 103900,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 92000,
+          "provincia": "50",
+          "localidad": "Zaragoza"
+        }
+      ]
     },
     {
       "id": "cadena-dial",
@@ -307,9 +1101,105 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 93200,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 98400,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 99400,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 88400,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 105200,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 91700,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 93100,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 103900,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 91100,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 101400,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 96900,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 87800,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 102400,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 98400,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 100400,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 92700,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 97100,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -332,7 +1222,20 @@
           "kbps": 64
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 93900,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 101500,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        }
+      ]
     },
     {
       "id": "cope",
@@ -362,9 +1265,165 @@
       "frecuencias": [
         {
           "banda": "FM",
-          "khz": 100700,
+          "khz": 89600,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "AM",
+          "khz": 882,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 99400,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "AM",
+          "khz": 1224,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 102000,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "AM",
+          "khz": 783,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 87600,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "AM",
+          "khz": 1215,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 96900,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 88500,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 106300,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "AM",
+          "khz": 999,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 89800,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 106900,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 97900,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 99100,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "AM",
+          "khz": 837,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 87800,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "AM",
+          "khz": 900,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 97100,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "AM",
+          "khz": 882,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 99600,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "AM",
+          "khz": 837,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 93400,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 104500,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 97800,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 97500,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -395,9 +1454,105 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 95600,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 97600,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 100000,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 106700,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 106200,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 99500,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 89400,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 89700,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 92800,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 91800,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 96500,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 89400,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 105500,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 99000,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 88500,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 103700,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 97900,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -428,9 +1583,93 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 98100,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 95600,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 89800,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 94800,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 101700,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 105500,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 103500,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 90700,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 106700,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 89100,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 93000,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 93100,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 103200,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 104300,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 89700,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -458,7 +1697,20 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 103600,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 100700,
+          "provincia": "28",
+          "localidad": "Madrid"
+        }
+      ]
     },
     {
       "id": "onda-cero",
@@ -488,9 +1740,123 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 106500,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 95100,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 93500,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "AM",
+          "khz": 540,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 89700,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 89200,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 102500,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 98000,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "AM",
+          "khz": 954,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 90800,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 92900,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 95200,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 106800,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 105400,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 106800,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 95900,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 101200,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 105200,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 101500,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 99400,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -520,9 +1886,99 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 93900,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 91200,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 94900,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 91400,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
           "khz": 91000,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 101600,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 101000,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 97000,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 87600,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 88700,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 94000,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 89200,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 103200,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 94400,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 98400,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 100500,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -553,9 +2009,57 @@
       "frecuencias": [
         {
           "banda": "FM",
-          "khz": 98400,
+          "khz": 101000,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 88700,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 95300,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 106800,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 106500,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 89000,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 102400,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 104000,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 96700,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -586,9 +2090,87 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 107400,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 97100,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 105000,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 99100,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 91300,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 91800,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 93200,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 91100,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 101900,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 98800,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 106900,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 105500,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 102800,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 88800,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -614,9 +2196,105 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 89200,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 89500,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 95500,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 105200,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 91500,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
           "khz": 102700,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 88700,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 99300,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 101100,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 102400,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 94000,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 102900,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 100300,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 96900,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 99400,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 99700,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 105800,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -643,7 +2321,62 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 96600,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 106500,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 89900,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 90500,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 106300,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 90900,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 101700,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 100700,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 91400,
+          "provincia": "50",
+          "localidad": "Zaragoza"
+        }
+      ]
     },
     {
       "id": "radio-marca",
@@ -666,9 +2399,111 @@
       "frecuencias": [
         {
           "banda": "FM",
-          "khz": 103200,
+          "khz": 97400,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 91600,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 89100,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        },
+        {
+          "banda": "FM",
+          "khz": 93100,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 106800,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 99200,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 103500,
           "provincia": "28",
           "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 96800,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 88900,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 101700,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        },
+        {
+          "banda": "FM",
+          "khz": 88200,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 98300,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 91500,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 94000,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 98700,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 101500,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 103400,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 87600,
+          "provincia": "50",
+          "localidad": "Zaragoza"
         }
       ]
     },
@@ -690,14 +2525,7 @@
           "kbps": 64
         }
       ],
-      "frecuencias": [
-        {
-          "banda": "FM",
-          "khz": 89000,
-          "provincia": "28",
-          "localidad": "Madrid"
-        }
-      ]
+      "frecuencias": []
     },
     {
       "id": "radio-maria-espana",
@@ -711,7 +2539,98 @@
       ],
       "web": "https://www.radiomaria.es/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 101000,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 99900,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
+          "khz": 94700,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 100300,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 96900,
+          "provincia": "28",
+          "localidad": "Madrid"
+        },
+        {
+          "banda": "FM",
+          "khz": 94600,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 91000,
+          "provincia": "30",
+          "localidad": "Murcia"
+        },
+        {
+          "banda": "FM",
+          "khz": 87900,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 96300,
+          "provincia": "36",
+          "localidad": "Vigo"
+        },
+        {
+          "banda": "FM",
+          "khz": 97500,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        },
+        {
+          "banda": "FM",
+          "khz": 96200,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        },
+        {
+          "banda": "FM",
+          "khz": 97700,
+          "provincia": "46",
+          "localidad": "Valencia"
+        },
+        {
+          "banda": "FM",
+          "khz": 95500,
+          "provincia": "47",
+          "localidad": "Valladolid"
+        },
+        {
+          "banda": "FM",
+          "khz": 95100,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        },
+        {
+          "banda": "FM",
+          "khz": 94000,
+          "provincia": "50",
+          "localidad": "Zaragoza"
+        }
+      ]
     },
     {
       "id": "canal-sur-radio",
@@ -729,7 +2648,26 @@
       ],
       "web": "https://www.canalsur.es/radio/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 103600,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 87600,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 105100,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        }
+      ]
     },
     {
       "id": "canal-fiesta-radio",
@@ -747,7 +2685,26 @@
       ],
       "web": "https://www.canalsur.es/radio/canal-fiesta-radio/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 101300,
+          "provincia": "14",
+          "localidad": "Córdoba"
+        },
+        {
+          "banda": "FM",
+          "khz": 105800,
+          "provincia": "29",
+          "localidad": "Málaga"
+        },
+        {
+          "banda": "FM",
+          "khz": 103900,
+          "provincia": "41",
+          "localidad": "Sevilla"
+        }
+      ]
     },
     {
       "id": "aragon-radio",
@@ -765,7 +2722,14 @@
       ],
       "web": "https://www.cartv.es/aragonradio",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 94900,
+          "provincia": "50",
+          "localidad": "Zaragoza"
+        }
+      ]
     },
     {
       "id": "rpa-radio",
@@ -783,7 +2747,14 @@
       ],
       "web": "https://www.rtpa.es/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 105400,
+          "provincia": "33",
+          "localidad": "Oviedo"
+        }
+      ]
     },
     {
       "id": "ib3-radio",
@@ -801,7 +2772,14 @@
       ],
       "web": "https://ib3.org/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 106800,
+          "provincia": "07",
+          "localidad": "Palma"
+        }
+      ]
     },
     {
       "id": "canarias-radio",
@@ -819,7 +2797,20 @@
       ],
       "web": "https://rtvc.es/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 100800,
+          "provincia": "35",
+          "localidad": "Las Palmas de Gran Canaria"
+        },
+        {
+          "banda": "FM",
+          "khz": 104200,
+          "provincia": "38",
+          "localidad": "Santa Cruz de Tenerife"
+        }
+      ]
     },
     {
       "id": "radio-castilla-la-mancha",
@@ -868,6 +2859,12 @@
         }
       ],
       "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 93300,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
         {
           "banda": "FM",
           "khz": 102800,
@@ -937,6 +2934,12 @@
       "frecuencias": [
         {
           "banda": "FM",
+          "khz": 94500,
+          "provincia": "07",
+          "localidad": "Palma"
+        },
+        {
+          "banda": "FM",
           "khz": 101500,
           "provincia": "08",
           "localidad": "Barcelona"
@@ -971,7 +2974,14 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 92500,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
     },
     {
       "id": "rne-radio-4",
@@ -1000,7 +3010,14 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 100800,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
     },
     {
       "id": "rac1",
@@ -1103,7 +3120,14 @@
       ],
       "web": "https://www.flaixbac.cat/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 106100,
+          "provincia": "08",
+          "localidad": "Barcelona"
+        }
+      ]
     },
     {
       "id": "canal-extremadura-radio",
@@ -1151,7 +3175,20 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 104800,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 95100,
+          "provincia": "36",
+          "localidad": "Vigo"
+        }
+      ]
     },
     {
       "id": "radio-galega-musica",
@@ -1169,7 +3206,20 @@
       ],
       "web": "https://www.crtvg.es/rg",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 92100,
+          "provincia": "15",
+          "localidad": "A Coruña"
+        },
+        {
+          "banda": "FM",
+          "khz": 90800,
+          "provincia": "36",
+          "localidad": "Vigo"
+        }
+      ]
     },
     {
       "id": "onda-madrid",
@@ -1186,7 +3236,13 @@
         "servicio-publico"
       ],
       "web": "https://www.telemadrid.es/onda-madrid/",
-      "streams": [],
+      "streams": [
+        {
+          "url": "https://live.telemadrid.cross-media.es/6389769037112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzY5MDM3MTEyIn0.mSEPQICNIKBAWWzolDpDk6cERGe7k93rkqQunSc6cG4/playlist-hls-dvr.m3u8",
+          "codec": "hls",
+          "kbps": 128
+        }
+      ],
       "frecuencias": [
         {
           "banda": "FM",
@@ -1212,7 +3268,14 @@
       ],
       "web": "https://www.orm.es/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 99900,
+          "provincia": "30",
+          "localidad": "Murcia"
+        }
+      ]
     },
     {
       "id": "radio-euskadi",
@@ -1236,7 +3299,20 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 90500,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 91700,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        }
+      ]
     },
     {
       "id": "euskadi-irratia",
@@ -1265,7 +3341,20 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 94400,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 88900,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        }
+      ]
     },
     {
       "id": "gaztea",
@@ -1289,7 +3378,20 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 103100,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 94700,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        }
+      ]
     },
     {
       "id": "radio-vitoria",
@@ -1335,7 +3437,20 @@
           "kbps": 0
         }
       ],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 90900,
+          "provincia": "20",
+          "localidad": "San Sebastián"
+        },
+        {
+          "banda": "FM",
+          "khz": 100100,
+          "provincia": "48",
+          "localidad": "Bilbao"
+        }
+      ]
     },
     {
       "id": "a-punt-radio",
@@ -1353,7 +3468,20 @@
       ],
       "web": "https://www.apuntmedia.es/",
       "streams": [],
-      "frecuencias": []
+      "frecuencias": [
+        {
+          "banda": "FM",
+          "khz": 96500,
+          "provincia": "03",
+          "localidad": "Alicante"
+        },
+        {
+          "banda": "FM",
+          "khz": 102200,
+          "provincia": "46",
+          "localidad": "Valencia"
+        }
+      ]
     },
     {
       "id": "radio-sevilla-ser",

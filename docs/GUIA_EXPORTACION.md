@@ -1,6 +1,6 @@
 # Guía paso a paso: compilar para Android (APK/AAB), Windows y Linux
 
-Esta guía lleva desde un equipo vacío (Windows o Linux) hasta un APK instalable, un AAB listo para Google Play, un `RadioEmblema.exe` para Windows y un ejecutable para Linux. Todos los pasos se han ejecutado de verdad con Godot 4.8 .NET al cerrar la Fase 5 (ver «Resultado verificado» al final).
+Esta guía lleva desde un equipo vacío (Windows o Linux) hasta un APK instalable, un AAB listo para Google Play, un `RadioEmblema.exe` para Windows y un ejecutable para Linux. Lo que se ha comprobado de verdad y lo que no está en «Resultado verificado», al final.
 
 ## 0. Qué se obtiene
 
@@ -8,8 +8,8 @@ Esta guía lleva desde un equipo vacío (Windows o Linux) hasta un APK instalabl
 |---------|---------|-----------|
 | Android (pruebas) | `build/android/RadioEmblema-debug.apk` | Todo: Internet, USB OTG (RTL-SDR, Si470x), segundo plano, pantalla de bloqueo |
 | Android (Google Play) | `build/android/RadioEmblema.aab` | Igual, firmado con tu clave de publicación |
-| Windows 10/11 x64 | `build/windows/RadioEmblema.exe` + `RadioEmblema.pck` + `data_RadioEmblema_windows_x86_64/` | Radio por Internet (MP3 y AAC), interfaz completa, 4 temas, 2 estéticas y favoritas. El modo USB es exclusivo de Android |
-| Linux x86_64 | `build/linux/RadioEmblema.x86_64` + `RadioEmblema.pck` + `data_RadioEmblema_linuxbsd_x86_64/` | Radio por Internet (MP3 y AAC, con decodificadores gestionados incluidos en la app), interfaz completa, temas y favoritas |
+| Windows 10/11 x64 | `build/windows/RadioEmblema.exe` + `RadioEmblema.pck` + `data_RadioEmblema_windows_x86_64/` | Radio por Internet (MP3, AAC y HLS), interfaz completa, 4 temas, 2 estéticas y favoritas. El modo USB es exclusivo de Android |
+| Linux x86_64 | `build/linux/RadioEmblema.x86_64` + `RadioEmblema.pck` + `data_RadioEmblema_linuxbsd_x86_64/` | Radio por Internet (MP3, AAC y HLS, con decodificadores en C# incluidos en la app), interfaz completa, temas y favoritas |
 
 ### Atajo: scripts de exportación
 
@@ -26,7 +26,7 @@ $env:GODOT = "C:\Godot\Godot_v4.8-stable_mono_win64_console.exe"
 .\scripts\exportar.ps1 apk windows linux
 ```
 
-Destinos: `apk`, `aab` (necesita las variables de la clave, §2.2), `windows`, `linux` o `todo`. Desde cualquiera de los dos sistemas se puede exportar a los tres destinos. Si PowerShell bloquea el script, ejecútalo con `powershell -ExecutionPolicy Bypass -File .\scripts\exportar.ps1 windows`.
+Destinos: `apk`, `aab` (necesita las variables de la clave, §2.2), `windows`, `linux` o `todo` (APK, Windows y Linux; el AAB se pide aparte). Desde cualquiera de los dos sistemas se puede exportar a los tres destinos. Si PowerShell bloquea el script, ejecútalo con `powershell -ExecutionPolicy Bypass -File .\scripts\exportar.ps1 windows`.
 
 ## 1. Herramientas
 
@@ -103,7 +103,7 @@ En Windows (PowerShell): `$env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH="C:\claves\ra
 ## 3. Preparar el proyecto
 
 1. Abre `project.godot` con Godot 4.8 .NET. La primera vez importa los recursos (unos segundos).
-2. Pulsa **Compilar** (martillo, arriba a la derecha) o ejecuta `dotnet build RadioEmblema.csproj`. Debe terminar con *0 errores* (los avisos `CS1591` vienen del código que genera Godot).
+2. Pulsa **Compilar** (martillo, arriba a la derecha) o ejecuta `dotnet build RadioEmblema.csproj`. La primera vez descarga de NuGet los decodificadores NLayer y SharpJaad.AAC, así que hace falta conexión. Debe terminar con *0 errores* (los avisos `CS1591` vienen del código que genera Godot).
 3. Comprueba que existe **`RadioEmblema.sln`** en la raíz. Godot lo necesita para compilar C# al exportar: sin él, la exportación «termina» pero el APK no lleva el código C# y la app se cierra al abrirse.
 4. Solo Android: **Proyecto → Instalar plantilla de compilación de Android**. Crea `android/build/` (no se versiona). El plugin nativo vive aparte, en `android/radioemblema-plugin/`, y ya está compilado en `addons/radioemblema/bin/`.
 5. Comprueba que el plugin está activo en **Proyecto → Configuración del proyecto → Plugins** (*RadioEmblema*).
@@ -118,7 +118,7 @@ En Windows (PowerShell): `$env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH="C:\claves\ra
    - *Architectures*: `arm64-v8a` y `armeabi-v7a` (móviles de 32 bits de gama baja); *Compress Native Libraries* activado.
    - *Min SDK* 26 · *Target SDK* 36.
    - *Package → Unique Name*: `es.radioemblema.app`.
-   - *Version → Code/Name*: súbelos en cada publicación (Play rechaza un *version code* repetido).
+   - *Version → Code/Name*: súbelos en cada publicación (Play rechaza un *version code* repetido). La 1.1.3 usa el código 12. Cambia también `config/version` en `project.godot`: es la que se ve en Ajustes y en el registro.
    - *Permissions*: Internet, estado de red, bloqueo de activación y ajustes de audio. Los de USB, servicio en primer plano, notificaciones y micrófono (captura del audio de los sintonizadores USB) los añade el manifiesto del plugin.
 3. **APK de pruebas**: *Gradle Build → Export Format* = `Export APK` → **Exportar proyecto…** con *Exportar con depuración* marcado → guarda como `build/android/RadioEmblema-debug.apk`.
 4. **AAB para Play**: *Export Format* = `Export AAB` → **Exportar proyecto…** con *Exportar con depuración* desmarcado → `build/android/RadioEmblema.aab`.
@@ -154,6 +154,7 @@ jarsigner -verify build/android/RadioEmblema.aab                       # «jar v
 4. Lista de comprobación en dispositivo:
    - [ ] Arranca, pide permiso de notificaciones y muestra el catálogo.
    - [ ] Reproduce una emisora MP3 (p. ej. Cadena SER) y una AAC/HLS.
+   - [ ] Pausar mientras conecta: no empieza a sonar sola. Cambiar rápido de emisora: suena solo la última.
    - [ ] Apagar pantalla 5 min: el audio sigue; los controles aparecen en la pantalla de bloqueo.
    - [ ] Siguiente/anterior/pausa desde la notificación y desde auriculares Bluetooth.
    - [ ] Llamada entrante: baja o pausa; al colgar, se recupera.
@@ -171,27 +172,27 @@ jarsigner -verify build/android/RadioEmblema.aab                       # «jar v
 
 ## 5. Exportar para Windows
 
-1. Instala las plantillas 4.8 .NET (paso 1.1). No hace falta nada más: el decodificador MP3/AAC es Media Foundation, incluido en Windows 10 y 11.
+1. Instala las plantillas 4.8 .NET (paso 1.1). No hace falta nada más: el decodificador MP3/AAC es Media Foundation, incluido en Windows 10 y 11, y la app lleva otro en C# de respaldo.
 2. **Proyecto → Exportar… → Windows** → **Exportar proyecto…** → `build/windows/RadioEmblema.exe` (sin depuración para la versión final).
    - Línea de órdenes: `godot --headless --export-release "Windows" build/windows/RadioEmblema.exe`.
 3. Reparte la carpeta `build/windows/` completa (el `.exe`, `RadioEmblema.pck` y `data_RadioEmblema_windows_x86_64/`, que contiene el runtime de .NET). Comprimida ocupa unos 75 MB.
-4. Requisitos del equipo: Windows 10 (1809) u 11 de 64 bits con Media Foundation. En las ediciones **N/KN** hay que instalar el *Media Feature Pack* (Configuración → Aplicaciones → Características opcionales); sin él, la app avisa de que Windows no tiene decodificador para el formato de la emisora.
+4. Requisitos del equipo: Windows 10 (1809) u 11 de 64 bits. En las ediciones **N/KN**, que no traen Media Foundation, es opcional instalar el *Media Feature Pack* (Configuración → Aplicaciones → Características opcionales); sin él, la app usa sus propios decodificadores en C#.
 5. El ejecutable no está firmado: SmartScreen mostrará *«Windows protegió su PC»* → *Más información → Ejecutar de todas formas*. Para distribución pública, firma con un certificado de firma de código (`signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 RadioEmblema.exe`) y activa *Codesign* en el preset.
 6. Diferencias con Android:
    - Modo USB: muestra «El modo USB solo está disponible en la app de Android».
    - Emisoras solo en Ogg Vorbis/Opus: Windows no trae esos decodificadores; la app prueba el siguiente servidor de la emisora y, si todos son Ogg, lo indica.
    - Sin controles en pantalla de bloqueo; se cierra con la X de la ventana (guarda las preferencias).
-   - La ventana se puede redimensionar (mínimo 360 × 640) y la interfaz se adapta.
+   - La ventana se puede redimensionar (mínimo 380 × 560). Si es apaisada, la interfaz pasa a dos columnas.
    - Preferencias y registros: `%APPDATA%\Godot\app_userdata\RadioEmblema\`.
 
-## 5 bis. Exportar para Linux
+## 6. Exportar para Linux
 
 1. **Proyecto → Exportar… → Linux** → `build/linux/RadioEmblema.x86_64` (o `./scripts/exportar.sh linux`).
 2. Reparte la carpeta `build/linux/` completa y da permiso de ejecución: `chmod +x RadioEmblema.x86_64`.
-3. Funciona la interfaz completa (temas, estéticas, favoritas, ajustes y catálogo). La radio por Internet muestra «La radio por Internet solo está disponible en Android y Windows»; el modo USB, que solo está en Android.
+3. Funciona la interfaz completa (temas, estéticas, favoritas, ajustes y catálogo). La radio por Internet suena en MP3, AAC y HLS con los decodificadores en C#; las emisoras solo en Ogg no. El modo USB solo está en Android.
 4. Preferencias y registros: `~/.local/share/godot/app_userdata/RadioEmblema/`.
 
-## 6. Solución de problemas
+## 7. Solución de problemas
 
 | Síntoma | Causa y solución |
 |---------|------------------|
@@ -202,22 +203,42 @@ jarsigner -verify build/android/RadioEmblema.aab                       # «jar v
 | La app de Android se cierra al abrir | Casi siempre, C# no compiló en la exportación. Revisa el panel *MSBuild* y que el APK contiene `RadioEmblema.dll` (paso 4.3) |
 | *«Target platform requires 'S3TC/BPTC' texture compression»* al exportar a Windows | Activa *Rendering → Textures → VRAM Compression → Import S3TC BPTC* (ya activado en `project.godot`) |
 | Gradle: *«SDK location not found»* | Ajusta *Android SDK Path* en la configuración del editor |
+| El APK se genera pero no trae `RadioPlaybackService` (sin segundo plano ni USB) | El complemento `addons/radioemblema` no se cargó porque faltaba la compilación *Debug* de C#. `exportar.sh` y `exportar.ps1` la hacen desde la 1.1.3; a mano: `dotnet build RadioEmblema.sln -c Debug` antes de exportar. Compruébalo con `aapt2 dump xmltree --file AndroidManifest.xml <apk>` |
+| Gradle: *«Could not find …jar»* de una dependencia que sí existe | El portal de complementos de Gradle responde a veces 404. Vuelve a lanzar la exportación; si persiste, borra `~/.gradle/caches/modules-2/metadata-*` (guarda los fallos durante 24 h) o pon Maven Central delante con un guion en `~/.gradle/init.d/` |
 | Windows: *«Media Foundation no pudo activar el decodificador del sistema (0x80004002)»* | Corregido en 1.0.7 (el identificador `IID_IMFTransform` estaba mal escrito). Vuelve a exportar desde el proyecto 1.0.7 o posterior |
-| Sin sonido en Windows | Comprueba el dispositivo de salida predeterminado; en ediciones N instala el Media Feature Pack |
+| Sin sonido en Windows | Comprueba el dispositivo de salida predeterminado; revisa `registro.log`: indica qué dirección falló y si se usó el decodificador de respaldo |
 | La app se queda en la pantalla de inicio en Android 13/14 | Corregido en 1.0.3: el permiso de notificaciones se pedía durante el arranque. Si vuelve a pasar, copia `Android/data/es.radioemblema.app/files/registros/registro.log` por USB: indica el último paso del arranque |
+| La app de Android no gira al poner el móvil en horizontal | Desde la 1.1.3 gira con el sensor (*Display → Window → Handheld → Orientation* = *Sensor*). Comprueba que el giro automático del sistema está activado |
+| Un cambio en `spain_stations.json` no aparece en un equipo que ya tenía la app | Sube el campo `version` del JSON (ver [CATALOGO_EMISORAS.md](CATALOGO_EMISORAS.md)) |
 | Pantalla negra o cuelgue en GPU Mali de gama baja | El proyecto usa el renderizador *Compatibilidad* (OpenGL ES 3 / OpenGL 3.3), que funciona en más equipos que Vulkan. No lo cambies a *Mobile* o *Forward+* sin probar en esos móviles |
 | `MSB4126: The specified solution configuration "ExportRelease\|Any CPU" is invalid` | El `.sln` debe tener las configuraciones Debug, ExportDebug y ExportRelease (el incluido ya las tiene) |
 | La app muestra «RadioEmblema no ha podido arrancar» | Pulsa *Reintentar*; si persiste, *Restablecer ajustes y reintentar* (aparta las preferencias sin borrarlas). Adjunta `registros/registro.log` al informar del fallo |
 
-## 7. Resultado verificado (Fase 5, versión 1.0.4)
+## 8. Resultado verificado
 
-Ejecutado en Linux con Godot 4.8 .NET, OpenJDK 21 y Android SDK 36 / build-tools 36.1.0:
+### Versión 1.1.3 (actual)
 
-- APK de depuración: 94 MB con librerías comprimidas, para `arm64-v8a` y `armeabi-v7a` (móviles de 32 y 64 bits), con `RadioEmblema.dll` para ambas. Paquete `es.radioemblema.app`, `minSdk` 26 (Android 8), `targetSdk` 36, servicio `RadioPlaybackService` y filtro USB presentes. Probado por el usuario en Galaxy A8, Tab A9+ y S25 Ultra.
-- AAB de publicación: 43 MB, firmado con un almacén de pruebas (`jar verified`), con el código C# incluido.
-- Linux: exportado y ejecutado; arranca hasta el primer fotograma sin errores.
-- Windows: `RadioEmblema.exe` (105 MB con el runtime de .NET en `data_…`) con icono y versión incrustados. El decodificador Media Foundation compila y está cubierto por pruebas de selección de plataforma, pero **no se ha podido ejecutar en un Windows real** desde el entorno de compilación (Linux): conviene probar la reproducción en un equipo con Windows antes de distribuirlo.
+Exportada en Linux con Godot 4.8 .NET y Android SDK 36.
 
-**Versión 1.1.0:** revisión de estabilidad, rendimiento e interfaz; 49/49 pruebas xUnit y 232/232 comprobaciones; APK, Windows y Linux exportados sin errores. Linux ejecutado con el diseño estrecho y el ancho. Windows y Android no se han ejecutado en un equipo real.
+| Paquete | Tamaño | Contenido comprobado |
+|---------|-------:|----------------------|
+| APK de depuración | 95 MB | `versionName` 1.1.3, `versionCode` 12, `screenOrientation` 13 (*fullUser*: gira con el sensor si el usuario no ha bloqueado el giro), `RadioEmblema.dll`, NLayer y SharpJaad para `arm64-v8a` y `armeabi-v7a`, servicio `RadioPlaybackService`, filtro USB, firma de depuración válida |
+| ZIP de Windows | 76 MB | `RadioEmblema.exe`, `.pck`, `data_…` con NLayer y SharpJaad, `LEEME.txt` |
+| tar.gz de Linux | 69 MB | `RadioEmblema.x86_64`, `.pck`, `data_…` con NLayer y SharpJaad, `LEEME.txt` |
 
-**Versión 1.0.7:** corrige el error `0x80004002` de Windows 11 Home (ver [CAMBIOS.md](CAMBIOS.md)). 33/33 pruebas xUnit y exportación a Windows sin errores.
+- **Pruebas:** 91/91 xUnit y 234/234 comprobaciones.
+- **Linux:** proyecto ejecutado en los dos diseños y con la proporción de un móvil en horizontal, con una emisora local sonando. El ejecutable exportado arranca hasta el primer fotograma.
+- **Windows y Android:** paquetes generados y revisados por dentro, sin ejecutar: el entorno de compilación es Linux.
+- **Emisoras reales:** Onda Madrid reproducida 30 s desde Linux con la dirección oficial. Falta la confirmación del usuario en Android y en Windows.
+- **AAB:** no se ha vuelto a generar desde la 1.0.4 (43 MB, firmado con un almacén de pruebas).
+- **`exportar.ps1`:** no se ha podido ejecutar en el entorno de compilación, que es Linux. `exportar.sh` sí.
+
+### Versiones anteriores
+
+- **1.1.2:** 63/63 xUnit y 232/232 comprobaciones. El usuario confirmó Rock FM y Radio Clásica; Onda Madrid recibía datos sin dar audio.
+- **1.1.1:** 57/57 xUnit y 232/232 comprobaciones.
+- **1.1.0:** 49/49 y 232/232. Linux ejecutado con el diseño estrecho y el ancho.
+- **1.0.7:** corrige el error `0x80004002` que apareció en un Windows 11 Home real. 33/33 xUnit.
+- **1.0.4:** probada por el usuario en Galaxy A8, Tab A9+ y S25 Ultra.
+
+El detalle de cada versión está en [CAMBIOS.md](CAMBIOS.md).

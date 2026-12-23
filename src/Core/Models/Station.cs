@@ -93,6 +93,7 @@ public sealed class Station : IEquatable<Station>
         Website = website;
         Network = string.IsNullOrWhiteSpace(network) ? null : network.Trim();
         SearchKey = TextNormalizer.NormalizeToString(Network is null ? Name : string.Concat(Name, " ", Network));
+        PlaceKey = BuildPlaceKey(scope, communities, provinces, Frequencies);
 
         BandMask bands = BandMask.None;
         foreach (TerrestrialFrequency f in Frequencies)
@@ -139,6 +140,17 @@ public sealed class Station : IEquatable<Station>
     /// <summary>Clave de búsqueda normalizada (minúsculas, sin diacríticos, espacios simples).</summary>
     public string SearchKey { get; }
 
+    /// <summary>
+    /// Clave de búsqueda geográfica normalizada: localidades de las frecuencias conocidas y, en las emisoras
+    /// autonómicas, provinciales y locales, los nombres de sus comunidades y provincias.
+    /// </summary>
+    /// <remarks>
+    /// Va aparte de <see cref="SearchKey"/> porque esa clave identifica a la emisora al fusionar catálogos; aquí solo
+    /// hay lugares. Las emisoras nacionales no incluyen las 52 provincias (aparecerían en cualquier búsqueda de
+    /// lugar): solo las localidades donde se les conoce frecuencia. Se calcula una vez, al crear la emisora.
+    /// </remarks>
+    public string PlaceKey { get; }
+
     /// <summary>Indica si la emisora puede escucharse por Internet.</summary>
     public bool HasInternetStream => !Streams.IsEmpty;
 
@@ -165,6 +177,82 @@ public sealed class Station : IEquatable<Station>
 
         frequency = Frequency.Zero;
         return false;
+    }
+
+    /// <summary>
+    /// Compone <see cref="PlaceKey"/>: nombres de lugar separados por espacios, normalizados y sin repetir.
+    /// </summary>
+    /// <param name="scope">Ámbito de la emisora.</param>
+    /// <param name="communities">Comunidades cubiertas.</param>
+    /// <param name="provinces">Provincias cubiertas.</param>
+    /// <param name="frequencies">Frecuencias terrestres (aportan localidad y provincia del emisor).</param>
+    /// <returns>Clave normalizada; cadena vacía si no hay ningún lugar que indexar.</returns>
+    /// <remarks>Asigna memoria, pero solo se ejecuta una vez por emisora al cargar o fusionar el catálogo.</remarks>
+    private static string BuildPlaceKey(CoverageScope scope, CommunitySet communities, ProvinceSet provinces, ImmutableArray<TerrestrialFrequency> frequencies)
+    {
+        var builder = new System.Text.StringBuilder(96);
+        if (scope != CoverageScope.Nacional)
+        {
+            ProvinceSet covered = provinces.Union(GeoSpainValidator.GetProvinces(communities));
+            foreach (AutonomousCommunity community in communities.Union(GeoSpainValidator.GetCommunities(provinces)))
+            {
+                AppendPlace(builder, GeoSpainValidator.GetDisplayName(community));
+            }
+
+            foreach (Province province in covered)
+            {
+                AppendPlace(builder, GeoSpainValidator.GetDisplayName(province));
+            }
+        }
+
+        foreach (TerrestrialFrequency f in frequencies)
+        {
+            if (!string.IsNullOrWhiteSpace(f.Locality))
+            {
+                AppendPlace(builder, f.Locality);
+            }
+
+            if (f.Province != default)
+            {
+                AppendPlace(builder, GeoSpainValidator.GetDisplayName(f.Province));
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>Añade un nombre de lugar normalizado a la clave si todavía no figura como palabra completa.</summary>
+    /// <param name="builder">Clave en construcción.</param>
+    /// <param name="place">Nombre visible del lugar (p. ej. «Alicante/Alacant»).</param>
+    private static void AppendPlace(System.Text.StringBuilder builder, string place)
+    {
+        string normalized = TextNormalizer.NormalizeToString(place);
+        if (normalized.Length == 0)
+        {
+            return;
+        }
+
+        string current = builder.ToString();
+        int at = current.IndexOf(normalized, StringComparison.Ordinal);
+        while (at >= 0)
+        {
+            bool startsWord = at == 0 || current[at - 1] == ' ';
+            int end = at + normalized.Length;
+            bool endsWord = end == current.Length || current[end] == ' ';
+            if (startsWord && endsWord)
+            {
+                return;
+            }
+
+            at = current.IndexOf(normalized, at + 1, StringComparison.Ordinal);
+        }
+
+        if (builder.Length > 0)
+        {
+            builder.Append(' ');
+        }
+
+        builder.Append(normalized);
     }
 
     /// <summary>Comprueba el formato de un identificador: [a-z0-9-], 2–64 caracteres, sin guion inicial/final.</summary>

@@ -4,8 +4,8 @@ Hay dos baterías de pruebas, y las dos compilan las fuentes de `src/` sin el s�
 
 | Carpeta | Tipo | Qué cubre | Ejecución |
 |---------|------|-----------|-----------|
-| `tests/RadioEmblema.Tests/` | xUnit (63 pruebas) | Zero-GC, concurrencia y estrés, fuzzing, registro y fallos críticos, límites HTTP, decodificador por plataforma | `dotnet test -c Release` |
-| `tests/Verificacion/` | Consola (232 comprobaciones) | Verificación funcional de las fases 1 a 4: frecuencias, geografía, catálogo, DSP FM/AM/RDS sobre señales sintéticas, streaming, protocolo USB, controladores RTL-SDR/Si470x simulados, presentador y temas | `dotnet run -c Release` |
+| `tests/RadioEmblema.Tests/` | xUnit (91 pruebas) | Zero-GC, concurrencia y estrés, fuzzing, registro y fallos críticos, límites HTTP, decodificadores, catálogo y caché, búsqueda por lugar y frecuencias, streaming de extremo a extremo | `dotnet test -c Release` |
+| `tests/Verificacion/` | Consola (234 comprobaciones) | Verificación funcional de las fases 1 a 4: frecuencias, geografía, catálogo, DSP FM/AM/RDS sobre señales sintéticas, streaming, protocolo USB, controladores RTL-SDR/Si470x simulados, presentador y temas | `dotnet run -c Release` |
 
 Las dos necesitan el .NET SDK 10 y se ejecutan desde su carpeta. `tests/` lleva un `.gdignore`, así que Godot no la importa, y el `.csproj` principal la excluye de la compilación del juego.
 
@@ -13,8 +13,9 @@ Las dos necesitan el .NET SDK 10 y se ejecutan desde su carpeta. `tests/` lleva 
 
 ```bash
 cd tests/RadioEmblema.Tests
-dotnet test -c Release                                  # todas (≈ 15 s)
-dotnet test -c Release --filter "Categoria!=Estres"     # solo las rápidas (24 pruebas, ≈ 2 s)
+dotnet test -c Release                                  # todas (≈ 1 min)
+dotnet test -c Release --filter "Categoria!=Estres"     # solo las rápidas (71 pruebas, ≈ 4 s)
+dotnet test -c Release --filter "Categoria=Estres"      # estrés y streaming (20 pruebas, ≈ 1 min)
 ```
 
 ### Memoria (Zero-GC): `ZeroGcTests`
@@ -63,6 +64,26 @@ Miden `GC.GetAllocatedBytesForCurrentThread()` tras calentar el código, para qu
 - MP3 (44,1 kHz estéreo y 22,05 kHz mono), MP2 y AAC-LC reales (tonos de 440 Hz y 880 Hz en `tests/RadioEmblema.Tests/Media/`): se comprueban frecuencia de muestreo, canales, duración y amplitud.
 - Entrada corrupta: se descarta sin excepción y, si persiste, se lanza `FormatoNoSoportado`.
 
+### Catálogo y caché: `CatalogoCacheTests`
+
+- La versión de la caché se compara por el catálogo del que procede.
+- Una caché antigua no tapa las direcciones corregidas y conserva las emisoras sincronizadas.
+- El catálogo integrado no usa el servidor retirado de RTVE.
+- La sincronización añade direcciones de reserva sin duplicar la emisora.
+- MP4 fragmentado con datos corruptos: sin excepciones inesperadas.
+
+### Búsqueda por lugar y frecuencias: `BusquedaGeograficaTests`
+
+Añadidas en la 1.1.3 sobre el catálogo integrado:
+
+- Buscar una ciudad, provincia o comunidad encuentra las emisoras de ese lugar («sevilla» → Canal Sur Radio; «vigo» → COPE, por su frecuencia allí), sin traer las de otra comunidad.
+- Las coincidencias por nombre salen antes que las de lugar, y no hay resultados repetidos.
+- `Station.PlaceKey` no altera `Station.SearchKey`, que es la clave con la que se fusionan los catálogos.
+- La búsqueda por lugar no asigna memoria.
+- El dial tiene al menos 10 marcas de FM, ordenadas, en diez de las provincias cubiertas.
+- Todas las frecuencias están dentro de su banda y no se repiten dentro de una emisora y provincia.
+- Onda Madrid trae su dirección oficial.
+
 ### Streaming de extremo a extremo: `StreamingIntegracionTests` (`Categoria=Estres`)
 
 Un servidor HTTP local hace de emisora y `InternetRadioSource` se conecta a él de verdad:
@@ -75,6 +96,7 @@ Un servidor HTTP local hace de emisora y `InternetRadioSource` se conecta a él 
 - Servidor que envía datos que no son audio: reconexión, no espera infinita.
 
 Las pruebas de pausa al conectar, servidor sin audio y cambios rápidos fallan con el código de la 1.0.7.
+- **Decodificador del sistema mudo (1.1.3):** con un decodificador que acepta las tramas y nunca devuelve audio, la emisora (MP3 y AAC) acaba sonando con el decodificador en C#, sin aviso de error y sin crear un segundo decodificador del sistema.
 
 ## 2. Verificación funcional
 
@@ -83,9 +105,9 @@ cd tests/Verificacion
 dotnet run -c Release      # termina con «TODAS LAS COMPROBACIONES SUPERADAS» (≈ 10 s tras compilar)
 ```
 
-Las 232 comprobaciones se reparten así:
+Las 234 comprobaciones se reparten así:
 
-- Fase 1: 61.
+- Fase 1: 63, incluidas la búsqueda por ciudad y las marcas del dial de Sevilla (1.1.3).
 - Fase 2: 51, incluidos un servidor HTTP local que corta la conexión (reconexión automática) y el análisis de listas HLS con AES-128.
 - Fase 3: 52, con un servidor Kotlin simulado y receptores USB simulados.
 - Fase 4: 68.
@@ -94,25 +116,28 @@ Las 232 comprobaciones se reparten así:
 
 La interfaz se verificó ejecutando la app real en Godot 4.8 (Linux con Xvfb, OpenGL 3):
 
-- **Pulsaciones reales:** estrella de favoritas, filas de la lista, botón de favorita de la botonera, cambio de estética y temas, tema personalizado y aviso de USB en escritorio.
-- **Capturas:** las de `docs/capturas/`.
-- **Pantalla de fallo de arranque:** se forzó con una excepción simulada en la inicialización. Se registró en `registro.log` con la marca `ultimo_fallo.txt` y se mostró la pantalla «RadioEmblema no ha podido arrancar» con *Reintentar* y *Restablecer ajustes y reintentar*.
+- **Versión 1.1.3:** recorrido automático por las dos estéticas, los 4 temas, el buscador por ciudad, las favoritas, la banda AM y Ajustes, en vertical (720 × 1600), en escritorio (1500 × 1000) y con la proporción de un móvil en horizontal (1600 × 740, provincia Sevilla), con una emisora local sonando. Sin errores de ejecución. De ahí salen las 15 imágenes de `docs/capturas/`.
+- **Pulsaciones reales (Fase 4):** estrella de favoritas, filas de la lista, botón de favorita de la botonera, cambio de estética y temas, tema personalizado y aviso de USB en escritorio.
+- **Pantalla de fallo de arranque (Fase 5):** se forzó con una excepción simulada en la inicialización. Se registró en `registro.log` con la marca `ultimo_fallo.txt` y se mostró la pantalla «RadioEmblema no ha podido arrancar» con *Reintentar* y *Restablecer ajustes y reintentar*.
 
 Para repetirlas, abre el proyecto en el editor y ejecuta (F5). En el móvil, sigue la lista de comprobación de `docs/GUIA_EXPORTACION.md` §4.4.
 
-## 4. Resultados al cerrar la Fase 5
+## 4. Resultados de la versión 1.1.3
+
+Del 23 de diciembre de 2026:
 
 | Batería | Resultado |
 |---------|-----------|
-| xUnit | **63/63 superadas** (≈ 40 s) |
-| Verificación funcional | **232/232 superadas** |
-| Compilación del juego (`dotnet build`, Debug y ExportRelease) | 0 errores; los únicos avisos son `CS1591` en código generado por Godot |
-| Exportación | APK de depuración, AAB firmado y `.exe` de Windows generados sin errores (ver la guía de exportación) |
+| xUnit | **91/91 superadas** (71 rápidas en 4 s y 20 de estrés en 1 min) |
+| Verificación funcional | **234/234 superadas** |
+| Compilación del juego (`dotnet build`, Debug) | 0 errores |
 
-**Limitación conocida:** el decodificador Media Foundation de Windows no se ha ejecutado en un Windows real; el entorno de compilación es Linux y Wine no funcionaba en él. Su lógica independiente del sistema sí está probada:
+### Qué no cubren las pruebas
 
-- Construcción del `AudioSpecificConfig`.
-- Selección de plataforma.
-- Rechazo de Ogg.
-
-La reproducción real debe comprobarse en Windows antes de distribuir.
+- **Emisoras reales.** El streaming se prueba contra un servidor local. De las reales solo se ha reproducido Onda Madrid desde el entorno de compilación (30 s, Linux, con la dirección oficial y con la de Radio-Browser). El usuario confirmó Rock FM y Radio Clásica en la 1.1.2.
+- **Giro en Android.** Solo se ha comprobado la proporción de un móvil en horizontal en Linux y el valor `screenOrientation` del APK, no el giro en un dispositivo.
+- **Decodificador de Windows.** `MediaFoundationDecoder` no se ejecuta en las pruebas, porque el entorno es Linux. Sí están probadas la construcción del `AudioSpecificConfig`, la selección de plataforma y el rechazo de Ogg.
+- **MediaCodec y AAudio.** Solo existen en Android. El cambio al decodificador en C# cuando MediaCodec o Media Foundation no dan sonido se prueba con un decodificador mudo simulado.
+- **Receptores USB físicos.** RTL-SDR y Si470x se prueban simulados.
+- **HE-AAC (AAC+)** con el decodificador en C# de Linux y emisiones reales.
+- **Descarga real de Radio-Browser.** La conversión y la fusión sí están probadas.

@@ -105,8 +105,9 @@ public interface IStationRepository
     int Filter(in StationQuery query, Span<int> results);
 
     /// <summary>
-    /// Búsqueda instantánea insensible a mayúsculas y tildes sobre nombre y cadena, combinada con un filtro.
-    /// Las coincidencias por prefijo de palabra se ordenan antes que las coincidencias internas.
+    /// Búsqueda instantánea insensible a mayúsculas y tildes sobre nombre, cadena y lugar (ciudad, provincia o
+    /// comunidad autónoma), combinada con un filtro. Las coincidencias por nombre van antes que las de lugar y, dentro
+    /// de las primeras, las de prefijo de palabra antes que las internas.
     /// </summary>
     /// <param name="text">Texto escrito por el usuario.</param>
     /// <param name="query">Filtro adicional.</param>

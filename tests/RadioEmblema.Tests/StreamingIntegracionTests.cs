@@ -186,6 +186,28 @@ public sealed class StreamingIntegracionTests : IDisposable
     }
 
     [Theory]
+    [InlineData("directo.mp3")]
+    [InlineData("directo.aac")]
+    public async Task DecodificadorDelSistemaMudo_CambiaAlDeCSharpYSuena(string path)
+    {
+        // Simula un MediaCodec o Media Foundation que acepta las tramas y nunca devuelve audio (Onda Madrid en la 1.1.2).
+        int silentDecoders = 0;
+        await using var rig = new Rig(_http, (codec, rate, channels, _, _, _) =>
+        {
+            Interlocked.Increment(ref silentDecoders);
+            return new SilentDecoder(rate, channels);
+        });
+        await rig.Source.StartAsync(TuneRequest.ForStation(Station(path)), CancellationToken.None);
+        Assert.True(await rig.WaitForAsync(PlaybackState.Reproduciendo, 40), "Debe sonar con el decodificador en C#.");
+        Assert.InRange(Tone(rig.Capture(1.0), 0, 440), 0.03f, 0.05f);
+        Assert.Equal(1, Volatile.Read(ref silentDecoders));
+        lock (rig.Errors)
+        {
+            Assert.Empty(rig.Errors); // El cambio de decodificador no debe mostrarse como un fallo de conexión.
+        }
+    }
+
+    [Theory]
     [InlineData("no_existe.mp3")] // 404 inmediato.
     [InlineData("mudo.mp3")] // Acepta la conexión y no envía nada.
     [InlineData("basura.mp3")] // Envía datos que no son audio.
@@ -386,6 +408,24 @@ public sealed class StreamingIntegracionTests : IDisposable
         return (float)Math.Sqrt(sum / Math.Max(1, samples.Length));
     }
 
+    /// <summary>Decodificador que acepta todas las tramas y no produce ninguna muestra.</summary>
+    private sealed class SilentDecoder(int sampleRate, int channels) : IAudioDecoder
+    {
+        public PcmFormat OutputFormat { get; } = new(sampleRate, channels);
+
+        public bool SubmitFrame(ReadOnlySpan<byte> accessUnit, long presentationTimeUs) => true;
+
+        public int DrainPcm(Span<float> destination) => 0;
+
+        public void Flush()
+        {
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
     /// <summary>Fuente + motor + «tarjeta de sonido» simulada que consume a tiempo real (48 kHz estéreo).</summary>
     private sealed class Rig : IAsyncDisposable
     {
@@ -397,9 +437,9 @@ public sealed class StreamingIntegracionTests : IDisposable
         private volatile bool _running = true;
         private bool _capturing;
 
-        public Rig(HttpClient http)
+        public Rig(HttpClient http, AudioDecoderFactory? decoders = null)
         {
-            Source = new InternetRadioSource(http);
+            Source = new InternetRadioSource(http, decoders);
             _engine.SetSource(Source);
             _errors = EventBus.Subscribe<ErrorRaisedEvent>((in ErrorRaisedEvent e) =>
             {
