@@ -1,0 +1,24 @@
+# Godot / .NET
+.godot/
+.mono/
+/bin/
+/obj/
+/build/
+tests/**/bin/
+tests/**/obj/
+TestResults/
+
+# Gradle del plugin Android (los AAR compilados se copian a addons/radioemblema/bin/, que sí se versiona)
+android/build/
+android/.build_version
+android/radioemblema-plugin/.gradle/
+android/radioemblema-plugin/.kotlin/
+android/radioemblema-plugin/**/build/
+android/radioemblema-plugin/local.properties
+
+# Paquetes y secretos
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos del plugin nativo. Prefijo radioemblema_ para no chocar con los recursos de Godot. -->
+<resources>
+    <string name="radioemblema_service_description">Mantiene la radio sonando con la pantalla apagada o desde otra aplicación.</string>
+    <string name="radioemblema_channel_name">Reproducción</string>
+    <string name="radioemblema_channel_description">Controles de la emisora que está sonando.</string>
+    <string name="radioemblema_default_title">RadioEmblema</string>
+    <string name="radioemblema_state_connecting">Conectando…</string>
+    <string name="radioemblema_state_buffering">Almacenando en búfer…</string>
+    <string name="radioemblema_state_reconnecting">Reconectando…</string>
+    <string name="radioemblema_state_paused">En pausa</string>
+    <string name="radioemblema_state_error">Sin señal</string>
+    <string name="radioemblema_source_internet">Por Internet</string>
+    <string name="radioemblema_source_sdr">Receptor SDR USB</string>
+    <string name="radioemblema_source_tuner">Sintonizador FM USB</string>
+    <string name="radioemblema_action_play">Reproducir</string>
+    <string name="radioemblema_action_pause">Pausar</string>
+    <string name="radioemblema_action_previous">Emisora anterior</string>
+    <string name="radioemblema_action_next">Emisora siguiente</string>
+    <string name="radioemblema_action_close">Cerrar</string>
+    <string name="radioemblema_usb_permission_denied">Permiso USB denegado</string>
+    <string name="radioemblema_usb_open_failed">No se pudo abrir el receptor USB</string>
+    <string name="radioemblema_usb_no_audio">El sintonizador no ofrece entrada de audio USB</string>
+    <string name="radioemblema_record_permission_denied">Sin permiso de audio no se puede escuchar el sintonizador USB</string>
+</resources>

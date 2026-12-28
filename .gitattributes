@@ -1,0 +1,6 @@
+# Finales de línea que necesitan los scripts en cada sistema, sea cual sea la configuración de Git.
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.aar binary
+*.jar binary
