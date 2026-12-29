@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Fuentes de src/ compiladas sin el símbolo GODOT como biblioteca. La usan las pruebas xUnit y el laboratorio
+    (pruebas diferenciales y fuzzing); tenerla separada de las pruebas es lo que permite instrumentarla con SharpFuzz
+    y mutarla con Stryker.NET.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>14.0</LangVersion>
+    <NoWarn>CS1591</NoWarn>
+    <RootNamespace>RadioEmblema</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/**/*.cs" LinkBase="src" />
+    <InternalsVisibleTo Include="RadioEmblema.Tests" />
+    <InternalsVisibleTo Include="Laboratorio" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLayer" Version="3.1.1" />
+    <PackageReference Include="SharpJaad.AAC" Version="0.2.1" />
+  </ItemGroup>
+</Project>

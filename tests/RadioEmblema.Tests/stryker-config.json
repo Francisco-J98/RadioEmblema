@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "RadioEmblema.Nucleo.csproj",
+    "test-case-filter": "Categoria!=Estres",
+    "reporters": ["json", "html", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 3000,
+    "ignore-methods": ["*Exception.ctor", "ThrowIf*", "*AppLog*", "Guard.*", "ConfigureAwait"],
+    "ignore-mutations": ["string"],
+    "mutate": [
+      "**/src/Audio/Streaming/CompressedFrameSplitter.cs",
+      "**/src/Audio/Streaming/HlsPlaylist.cs",
+      "**/src/Audio/Streaming/MpegTsDemuxer.cs",
+      "**/src/Audio/Streaming/FragmentedMp4Reader.cs",
+      "**/src/Audio/Streaming/OggPacketReader.cs",
+      "**/src/Audio/Streaming/IcyMetadataFilter.cs",
+      "**/src/Audio/DSP/*.cs",
+      "**/src/Core/Utilities/ColorContrast.cs",
+      "**/src/Core/Utilities/DspFilters.cs",
+      "**/src/Core/Utilities/DspMath.cs",
+      "**/src/Core/Utilities/FirDecimator.cs",
+      "**/src/Core/Utilities/FrequencyMath.cs",
+      "**/src/Core/Utilities/PublicNetworkConnector.cs",
+      "**/src/Core/Utilities/RingBuffer.cs",
+      "**/src/Core/Utilities/StreamingResampler.cs",
+      "**/src/Core/Utilities/StreamUriPolicy.cs",
+      "**/src/Core/Utilities/TextNormalizer.cs",
+      "**/src/Core/Utilities/BackoffPolicy.cs",
+      "**/src/Data/StationCatalogParser.cs",
+      "**/src/Data/StationCatalogWriter.cs"
+    ]
+  }
+}
