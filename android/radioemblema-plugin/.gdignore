@@ -1,1 +1,0 @@
-# Godot no debe importar el proyecto Gradle del plugin (código fuente y salidas de compilación).
